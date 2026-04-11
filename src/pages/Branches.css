@@ -1,0 +1,293 @@
+/* Match .shopkeepers-page layout */
+.branches-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Banners */
+.branches-banner {
+  margin: -16px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.branches-banner--error {
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+}
+
+/* Empty state */
+.branches-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  color: #64748b;
+}
+
+.branches-empty h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.25rem;
+  color: #334155;
+}
+
+.branches-empty p {
+  margin: 0;
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+.branches-empty svg {
+  color: #94a3b8;
+}
+
+/* Stats — identical to .shopkeeper-stats */
+.branch-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.branch-stats .stat-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow);
+}
+
+.branch-stats .stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.branch-stats .stat-number {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  display: block;
+  line-height: 1.2;
+}
+
+.branch-stats .stat-label {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+/* Loading & error — match .shopkeepers-status / .shopkeepers-error */
+.branches-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px;
+  color: var(--text-light);
+}
+
+.branches-error {
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+}
+
+.branches-empty-cell {
+  text-align: center;
+  padding: 40px 16px !important;
+  color: var(--text-light);
+}
+
+/* Table cells */
+.branch-name-cell {
+  font-weight: 500;
+}
+
+.branches-shop-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.branches-shop-cell svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* Status pill */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-pill--on {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-pill--off {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* ─── Branch modal — compact ─── */
+.branch-modal {
+  max-width: 580px;
+  --PhoneInput-color--focus: var(--primary);
+}
+
+.branch-modal .modal-header {
+  padding: 14px 20px;
+}
+
+.branch-modal__body {
+  padding: 14px 20px !important;
+  gap: 12px !important;
+}
+
+.branch-modal__body .form-group {
+  gap: 4px;
+}
+
+.branch-modal__body .form-group label,
+.branch-modal__body .form-group__legend {
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+
+.branch-modal__body .form-group input,
+.branch-modal__body .form-group select {
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.branch-modal .modal-footer {
+  padding: 12px 20px;
+}
+
+/* Two-column rows */
+.branch-modal .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.branch-modal .form-row--3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* Phone inputs — compact */
+.branch-modal .phone-input.PhoneInput {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  padding-left: 6px;
+  transition: border-color 0.2s;
+}
+
+.branch-modal .phone-input.PhoneInput:focus-within {
+  border-color: var(--primary);
+}
+
+.branch-modal .phone-input .PhoneInputInput {
+  border: none;
+  box-shadow: none;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  min-height: 34px;
+}
+
+.branch-modal .phone-input .PhoneInputInput:focus {
+  outline: none;
+}
+
+.branch-modal .phone-input .PhoneInputCountry {
+  margin-right: 2px;
+}
+
+/* Status radios */
+.branches-page .form-group__legend {
+  font-weight: 500;
+  font-size: 0.82rem;
+  color: var(--text-dark);
+  display: block;
+}
+
+.branches-page .status-radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.branches-page .status-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.branches-page .status-radio input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Error banner */
+.branches-form-error {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .branch-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .branch-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .branch-modal .form-row,
+  .branch-modal .form-row--3 {
+    grid-template-columns: 1fr;
+  }
+
+  .actions-cell {
+    flex-wrap: wrap;
+  }
+}

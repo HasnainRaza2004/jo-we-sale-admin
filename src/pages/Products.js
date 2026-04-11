@@ -1,338 +1,632 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Search,
-  Filter,
   Plus,
   Edit2,
   Trash2,
-  Eye,
-  Download,
-  ChevronLeft,
-  ChevronRight,
   X,
-  Image as ImageIcon,
   Package,
-  DollarSign,
-  BarChart3
+  BarChart3,
+  Loader,
+  Upload,
+  Store,
+  FolderTree,
+  CheckCircle,
+  XCircle,
 } from 'lucide-react';
+import apiClient from '../config/api';
+import { API_ENDPOINTS } from '../config/constants';
+import { PaginationBar } from '../components/PaginationBar';
+import './Users.css';
 import './Products.css';
 
-// Mock products data
-const mockProducts = [
-  { id: 1, name: 'Wireless Headphones', category: 'Electronics', price: 79.99, stock: 45, status: 'active', sales: 234, image: '🎧', sku: 'WH-001' },
-  { id: 2, name: 'Smart Watch', category: 'Electronics', price: 199.99, stock: 12, status: 'active', sales: 189, image: '⌚', sku: 'SW-002' },
-  { id: 3, name: 'Running Shoes', category: 'Clothing', price: 89.99, stock: 0, status: 'out_of_stock', sales: 156, image: '👟', sku: 'RS-003' },
-  { id: 4, name: 'Laptop Bag', category: 'Other', price: 49.99, stock: 78, status: 'active', sales: 98, image: '💼', sku: 'LB-004' },
-  { id: 5, name: 'Bluetooth Speaker', category: 'Electronics', price: 59.99, stock: 5, status: 'low_stock', sales: 267, image: '🔊', sku: 'BS-005' },
-  { id: 6, name: 'Coffee Maker', category: 'Home', price: 129.99, stock: 34, status: 'active', sales: 145, image: '☕', sku: 'CM-006' },
-  { id: 7, name: 'Yoga Mat', category: 'Sports', price: 29.99, stock: 89, status: 'active', sales: 312, image: '🧘', sku: 'YM-007' },
-  { id: 8, name: 'Gaming Mouse', category: 'Electronics', price: 69.99, stock: 2, status: 'low_stock', sales: 178, image: '🖱️', sku: 'GM-008' },
-];
+const unwrapList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.result)) return data.result;
+  return [];
+};
 
-const categories = ['All', 'Electronics', 'Clothing', 'Food', 'Home', 'Sports', 'Other'];
+const branchKey = (b) => Number(b.branchID ?? b.branchId) || 0;
+
+/** API may return `taxAppilcable` (typo). */
+const productTaxApplicable = (p) => p?.taxApplicable ?? p?.taxAppilcable ?? false;
+
+/** Avoid broken <img> when API returns non-URL / binary-looking strings. */
+const safeImageSrc = (image) => {
+  if (image == null || typeof image !== 'string') return null;
+  const t = image.trim();
+  if (!t) return null;
+  if (t.startsWith('http://') || t.startsWith('https://') || t.startsWith('data:image')) return t;
+  if (t.length < 400 && /^[\x20-\x7E]+$/.test(t)) return t;
+  return null;
+};
+
+const EMPTY_FORM = {
+  productId: 0,
+  branchId: '',
+  productCode: '',
+  name: '',
+  price: '',
+  categoryTypeId: '',
+  stock: '',
+  description: '',
+  image: '',
+  imageFile: null,
+  status: true,
+  tdDiscount: '',
+  cost: '',
+  taxApplicable: true,
+  taxPercentage: '',
+};
 
 const Products = () => {
-  const [products, setProducts] = useState(mockProducts);
+  const [products, setProducts] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showModal, setShowModal] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [viewMode, setViewMode] = useState('table'); // 'table' or 'grid'
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 6;
+  const fileInputRef = useRef(null);
+  const itemsPerPage = 5;
 
-  // Filter products
-  const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          product.sku.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === 'All' || product.category === categoryFilter;
-    const matchesStatus = statusFilter === 'all' || product.status === statusFilter;
-    return matchesSearch && matchesCategory && matchesStatus;
+  const loadPageData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [pRes, bRes, cRes] = await Promise.all([
+        apiClient.get(API_ENDPOINTS.GET_PRODUCTS),
+        apiClient.get(API_ENDPOINTS.SHOP_BRANCHES),
+        apiClient.get(API_ENDPOINTS.PRODUCT_CATEGORIES),
+      ]);
+      setProducts(unwrapList(pRes.data));
+      setBranches(unwrapList(bRes.data));
+      setCategories(unwrapList(cRes.data));
+    } catch (e) {
+      setError(e.response?.data?.message || e.message || 'Failed to load products');
+      setProducts([]);
+      setBranches([]);
+      setCategories([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const refreshProducts = useCallback(async () => {
+    try {
+      const { data } = await apiClient.get(API_ENDPOINTS.GET_PRODUCTS);
+      setProducts(unwrapList(data));
+    } catch {
+      /* keep existing list */
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPageData();
+  }, [loadPageData]);
+
+  const branchById = useMemo(() => {
+    const m = new Map();
+    branches.forEach((b) => {
+      const id = branchKey(b);
+      if (id) m.set(id, (b.branchName || `Branch #${id}`).trim());
+    });
+    return m;
+  }, [branches]);
+
+  const categoryById = useMemo(() => {
+    const m = new Map();
+    categories.forEach((c) => {
+      const id = Number(c.id);
+      if (id) m.set(id, (c.categoryType || `Category #${id}`).trim());
+    });
+    return m;
+  }, [categories]);
+
+  const branchLabel = (id) => {
+    const n = Number(id);
+    if (!n) return '—';
+    return branchById.get(n) || `#${n}`;
+  };
+
+  const categoryLabel = (id) => {
+    const n = Number(id);
+    if (!n) return '—';
+    return categoryById.get(n) || `#${n}`;
+  };
+
+  const filteredProducts = products.filter((p) => {
+    const q = searchQuery.toLowerCase();
+    const bid = Number(p.branchId);
+    const cid = Number(p.categoryTypeId);
+    const matchesSearch =
+      !q ||
+      (p.name || '').toLowerCase().includes(q) ||
+      (p.productCode || '').toLowerCase().includes(q) ||
+      branchLabel(bid).toLowerCase().includes(q) ||
+      categoryLabel(cid).toLowerCase().includes(q);
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'active' && p.status) ||
+      (statusFilter === 'inactive' && !p.status);
+    return matchesSearch && matchesStatus;
   });
 
-  // Pagination
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
   const paginatedProducts = filteredProducts.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    currentPage * itemsPerPage,
   );
 
-  const handleEdit = (product) => {
-    setSelectedProduct(product);
+  const activeCount = products.filter((p) => p.status).length;
+  const inactiveCount = products.length - activeCount;
+
+  const openAdd = () => {
+    setFormData({ ...EMPTY_FORM });
+    setImagePreview(null);
+    setSubmitError(null);
     setShowModal(true);
   };
 
-  const handleDelete = (productId) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
-      setProducts(products.filter(p => p.id !== productId));
+  const openEdit = (product) => {
+    setFormData({
+      productId: product.productId ?? product.id ?? 0,
+      branchId: product.branchId != null && product.branchId !== '' ? String(product.branchId) : '',
+      productCode: product.productCode ?? '',
+      name: product.name ?? '',
+      price: product.price ?? '',
+      categoryTypeId:
+        product.categoryTypeId != null && product.categoryTypeId !== '' ? String(product.categoryTypeId) : '',
+      stock: product.stock ?? '',
+      description: product.description ?? '',
+      image: product.image ?? '',
+      imageFile: null,
+      status: product.status ?? true,
+      tdDiscount: product.tdDiscount ?? '',
+      cost: product.cost ?? '',
+      taxApplicable: productTaxApplicable(product),
+      taxPercentage: product.taxPercentage ?? '',
+    });
+    setImagePreview(safeImageSrc(product.image) || null);
+    setSubmitError(null);
+    setShowModal(true);
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const handleSelectChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value === 'true' }));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFormData((prev) => ({ ...prev, imageFile: file }));
+    const reader = new FileReader();
+    reader.onload = () => setImagePreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!Number(formData.branchId)) {
+      setSubmitError('Please select a branch.');
+      return;
+    }
+    if (!Number(formData.categoryTypeId)) {
+      setSubmitError('Please select a category.');
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const fd = new FormData();
+      fd.append('ProductId', formData.productId || 0);
+      fd.append('BranchId', formData.branchId || 0);
+      fd.append('ProductCode', formData.productCode);
+      fd.append('Name', formData.name);
+      fd.append('Price', formData.price || 0);
+      fd.append('CategoryTypeId', formData.categoryTypeId || 0);
+      fd.append('Stock', formData.stock || 0);
+      fd.append('Description', formData.description);
+      fd.append('Image', formData.image || '');
+      if (formData.imageFile) {
+        fd.append('ImageFile', formData.imageFile);
+      }
+      fd.append('Status', formData.status);
+      fd.append('TDDiscount', formData.tdDiscount || 0);
+      fd.append('Cost', formData.cost || 0);
+      fd.append('TaxApplicable', formData.taxApplicable);
+      fd.append('TaxPercentage', formData.taxPercentage || 0);
+
+      await apiClient.post(API_ENDPOINTS.SAVE_PRODUCT, fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      setShowModal(false);
+      await refreshProducts();
+    } catch (err) {
+      setSubmitError(err.response?.data?.message || err.message || 'Failed to save product');
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'active': return 'status-active';
-      case 'low_stock': return 'status-warning';
-      case 'out_of_stock': return 'status-danger';
-      default: return '';
+  const handleDelete = async (productId) => {
+    if (!window.confirm('Are you sure you want to delete this product?')) return;
+    try {
+      await apiClient.delete(API_ENDPOINTS.DELETE_PRODUCT(productId));
+      await refreshProducts();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete product');
     }
   };
 
-  const getStatusLabel = (status) => {
-    switch (status) {
-      case 'active': return 'Active';
-      case 'low_stock': return 'Low Stock';
-      case 'out_of_stock': return 'Out of Stock';
-      default: return status;
-    }
-  };
+  const isEditing = formData.productId > 0;
 
   return (
     <div className="products-page">
-      {/* Page Header */}
       <div className="page-header">
         <div>
           <h1>Products</h1>
           <p>Manage your product inventory</p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-secondary">
-            <Download size={18} />
-            Export
-          </button>
-          <button className="btn btn-primary" onClick={() => { setSelectedProduct(null); setShowModal(true); }}>
+          <button type="button" className="btn btn-primary" onClick={openAdd}>
             <Plus size={18} />
-            Add Product
+            Add product
           </button>
         </div>
       </div>
 
-      {/* Stats Cards */}
       <div className="product-stats">
         <div className="product-stat-card">
-          <div className="stat-icon" style={{ background: '#e3f2fd' }}>
-            <Package size={24} color="#2196f3" />
+          <div className="stat-icon" style={{ background: '#e3f2fd', color: '#2196f3' }}>
+            <Package size={20} />
           </div>
           <div>
             <span className="stat-number">{products.length}</span>
-            <span className="stat-label">Total Products</span>
+            <span className="stat-label">Total</span>
           </div>
         </div>
         <div className="product-stat-card">
-          <div className="stat-icon" style={{ background: '#e8f5e9' }}>
-            <DollarSign size={24} color="#4caf50" />
+          <div className="stat-icon" style={{ background: '#e8f5e9', color: '#4caf50' }}>
+            <CheckCircle size={20} />
           </div>
           <div>
-            <span className="stat-number">${products.reduce((acc, p) => acc + (p.price * p.stock), 0).toFixed(0)}</span>
-            <span className="stat-label">Inventory Value</span>
+            <span className="stat-number">{activeCount}</span>
+            <span className="stat-label">Active</span>
           </div>
         </div>
         <div className="product-stat-card">
-          <div className="stat-icon" style={{ background: '#fff3e0' }}>
-            <BarChart3 size={24} color="#ff9800" />
+          <div className="stat-icon" style={{ background: '#fce4ec', color: '#e91e63' }}>
+            <XCircle size={20} />
           </div>
           <div>
-            <span className="stat-number">{products.filter(p => p.status === 'low_stock').length}</span>
-            <span className="stat-label">Low Stock Items</span>
+            <span className="stat-number">{inactiveCount}</span>
+            <span className="stat-label">Inactive</span>
           </div>
         </div>
         <div className="product-stat-card">
-          <div className="stat-icon" style={{ background: '#fce4ec' }}>
-            <Package size={24} color="#e91e63" />
+          <div className="stat-icon" style={{ background: '#fff3e0', color: '#ff9800' }}>
+            <BarChart3 size={20} />
           </div>
           <div>
-            <span className="stat-number">{products.filter(p => p.status === 'out_of_stock').length}</span>
-            <span className="stat-label">Out of Stock</span>
+            <span className="stat-number">
+              {products.reduce((acc, p) => acc + (Number(p.price) || 0) * (Number(p.stock) || 0), 0).toFixed(0)}
+            </span>
+            <span className="stat-label">Inventory value</span>
           </div>
         </div>
       </div>
 
-      {/* Filters */}
       <div className="filters-bar">
         <div className="search-box">
           <Search size={18} className="search-icon" />
           <input
             type="text"
-            placeholder="Search products..."
+            placeholder="Search by name, code, branch, or category…"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
           />
         </div>
-
         <div className="filter-group">
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-            {categories.map(cat => (
-              <option key={cat} value={cat}>{cat}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="filter-group">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">All Status</option>
+          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
+            <option value="all">All status</option>
             <option value="active">Active</option>
-            <option value="low_stock">Low Stock</option>
-            <option value="out_of_stock">Out of Stock</option>
+            <option value="inactive">Inactive</option>
           </select>
         </div>
       </div>
 
-      {/* Products Table */}
-      <div className="table-container">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>SKU</th>
-              <th>Category</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Sales</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedProducts.map(product => (
-              <tr key={product.id}>
-                <td>
-                  <div className="product-cell">
-                    <div className="product-image">
-                      {product.image}
-                    </div>
-                    <span className="product-name">{product.name}</span>
-                  </div>
-                </td>
-                <td className="sku-cell">{product.sku}</td>
-                <td>
-                  <span className="category-badge">{product.category}</span>
-                </td>
-                <td className="price-cell">${product.price.toFixed(2)}</td>
-                <td className="stock-cell">{product.stock}</td>
-                <td className="sales-cell">{product.sales}</td>
-                <td>
-                  <span className={`status-badge ${getStatusColor(product.status)}`}>
-                    {getStatusLabel(product.status)}
-                  </span>
-                </td>
-                <td>
-                  <div className="actions-cell">
-                    <button className="action-btn" title="View" onClick={() => handleEdit(product)}>
-                      <Eye size={16} />
-                    </button>
-                    <button className="action-btn" title="Edit" onClick={() => handleEdit(product)}>
-                      <Edit2 size={16} />
-                    </button>
-                    <button className="action-btn delete" title="Delete" onClick={() => handleDelete(product.id)}>
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="pagination">
-        <span className="pagination-info">
-          Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredProducts.length)} of {filteredProducts.length} products
-        </span>
-        <div className="pagination-controls">
-          <button 
-            className="pagination-btn" 
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage(currentPage - 1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          {[...Array(totalPages)].map((_, i) => (
-            <button
-              key={i}
-              className={`pagination-btn ${currentPage === i + 1 ? 'active' : ''}`}
-              onClick={() => setCurrentPage(i + 1)}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button 
-            className="pagination-btn" 
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage(currentPage + 1)}
-          >
-            <ChevronRight size={18} />
-          </button>
+      {loading && (
+        <div className="products-status">
+          <Loader className="spin" size={28} />
+          <span>Loading products…</span>
         </div>
-      </div>
+      )}
+      {error && !loading && <div className="products-error">{error}</div>}
 
-      {/* Product Modal */}
+      {!loading && !error && (
+        <>
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Code</th>
+                  <th>Branch</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Cost</th>
+                  <th>Stock</th>
+                  <th>Tax</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} className="empty-state">No products found.</td>
+                  </tr>
+                ) : (
+                  paginatedProducts.map((product) => {
+                    const pid = product.productId ?? product.id;
+                    const imgSrc = safeImageSrc(product.image);
+                    const taxOn = productTaxApplicable(product);
+                    return (
+                      <tr key={pid}>
+                        <td>
+                          <div className="product-cell">
+                            <div className="product-image">
+                              {imgSrc ? (
+                                <img src={imgSrc} alt={product.name || 'Product'} className="product-thumb" />
+                              ) : (
+                                <Package size={20} aria-hidden />
+                              )}
+                            </div>
+                            <span className="product-name">{product.name || '—'}</span>
+                          </div>
+                        </td>
+                        <td className="sku-cell">{product.productCode || '—'}</td>
+                        <td>
+                          <span className="product-meta-cell">
+                            <Store size={16} aria-hidden />
+                            {branchLabel(product.branchId)}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="product-meta-cell">
+                            <FolderTree size={16} aria-hidden />
+                            {categoryLabel(product.categoryTypeId)}
+                          </span>
+                        </td>
+                        <td className="price-cell">{Number(product.price || 0).toFixed(2)}</td>
+                        <td>{Number(product.cost || 0).toFixed(2)}</td>
+                        <td className="stock-cell">{product.stock ?? '—'}</td>
+                        <td>{taxOn ? `${product.taxPercentage ?? 0}%` : '—'}</td>
+                        <td>
+                          <span className={`status-pill ${product.status ? 'status-pill--on' : 'status-pill--off'}`}>
+                            {product.status ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="actions-cell">
+                            <button type="button" className="action-btn" title="Edit" onClick={() => openEdit(product)}>
+                              <Edit2 size={16} />
+                            </button>
+                            <button type="button" className="action-btn delete" title="Delete" onClick={() => handleDelete(pid)}>
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <PaginationBar
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            filteredLength={filteredProducts.length}
+            itemsPerPage={itemsPerPage}
+            entityLabel="products"
+          />
+        </>
+      )}
+
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal product-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{selectedProduct ? 'Edit Product' : 'Add New Product'}</h2>
-              <button className="close-btn" onClick={() => setShowModal(false)}>
-                <X size={20} />
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Product Name *</label>
-                  <input type="text" defaultValue={selectedProduct?.name || ''} placeholder="Enter product name" />
+            <form onSubmit={handleSubmit}>
+              <div className="modal-header">
+                <h2>{isEditing ? 'Edit product' : 'Add product'}</h2>
+                <button type="button" className="close-btn" onClick={() => setShowModal(false)}>
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="modal-body">
+                {submitError && <div className="form-error">{submitError}</div>}
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="product-name">Name *</label>
+                    <input id="product-name" type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Product name" required />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="product-code">Product code</label>
+                    <input id="product-code" type="text" name="productCode" value={formData.productCode} onChange={handleChange} placeholder="e.g. SKU-001" />
+                  </div>
                 </div>
+
+                <div className="form-row form-row--3">
+                  <div className="form-group">
+                    <label htmlFor="product-price">Price *</label>
+                    <input id="product-price" type="number" step="0.01" min="0" name="price" value={formData.price} onChange={handleChange} placeholder="0.00" required />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="product-cost">Cost</label>
+                    <input id="product-cost" type="number" step="0.01" min="0" name="cost" value={formData.cost} onChange={handleChange} placeholder="0.00" />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="product-stock">Stock</label>
+                    <input id="product-stock" type="number" min="0" name="stock" value={formData.stock} onChange={handleChange} placeholder="0" />
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="product-branchId">Branch</label>
+                    <select
+                      id="product-branchId"
+                      name="branchId"
+                      value={formData.branchId === '' || formData.branchId == null ? '' : String(formData.branchId)}
+                      onChange={handleChange}
+                      required
+                      disabled={loading}
+                    >
+                      <option value="">{loading ? 'Loading…' : 'Select branch…'}</option>
+                      {branches
+                        .filter((b) => branchKey(b) > 0)
+                        .map((b) => {
+                          const id = branchKey(b);
+                          const label = (b.branchName || `Branch #${id}`).trim();
+                          return (
+                            <option key={id} value={String(id)}>
+                              {label}
+                            </option>
+                          );
+                        })}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="product-categoryTypeId">Category</label>
+                    <select
+                      id="product-categoryTypeId"
+                      name="categoryTypeId"
+                      value={formData.categoryTypeId === '' || formData.categoryTypeId == null ? '' : String(formData.categoryTypeId)}
+                      onChange={handleChange}
+                      required
+                      disabled={loading}
+                    >
+                      <option value="">{loading ? 'Loading…' : 'Select category…'}</option>
+                      {categories
+                        .filter((c) => Number(c.id) > 0)
+                        .map((c) => {
+                          const id = Number(c.id);
+                          const active = c.isActive !== false && c.isActive !== 'false';
+                          const type = (c.categoryType || `Category #${id}`).trim();
+                          return (
+                            <option key={id} value={String(id)}>
+                              {type}{active ? '' : ' (inactive)'}
+                            </option>
+                          );
+                        })}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="product-discount">Discount</label>
+                    <input id="product-discount" type="number" step="0.01" min="0" name="tdDiscount" value={formData.tdDiscount} onChange={handleChange} placeholder="0" />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="product-status">Status</label>
+                    <select id="product-status" name="status" value={String(formData.status)} onChange={handleSelectChange}>
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="product-taxApplicable">Tax applicable</label>
+                    <select id="product-taxApplicable" name="taxApplicable" value={String(formData.taxApplicable)} onChange={handleSelectChange}>
+                      <option value="true">Yes</option>
+                      <option value="false">No</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="product-taxPct">Tax percentage</label>
+                    <input
+                      id="product-taxPct"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      name="taxPercentage"
+                      value={formData.taxPercentage}
+                      onChange={handleChange}
+                      placeholder="0"
+                      disabled={!formData.taxApplicable}
+                    />
+                  </div>
+                </div>
+
                 <div className="form-group">
-                  <label>SKU *</label>
-                  <input type="text" defaultValue={selectedProduct?.sku || ''} placeholder="Enter SKU" />
+                  <label htmlFor="product-desc">Description</label>
+                  <textarea id="product-desc" rows={3} name="description" value={formData.description} onChange={handleChange} placeholder="Product description" />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="product-file-input">Product image</label>
+                  <input type="hidden" name="imageFile" />
+                  <div
+                    className="image-upload"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Upload product image"
+                    onClick={() => fileInputRef.current?.click()}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click(); }}
+                  >
+                    {imagePreview ? (
+                      <img src={imagePreview} alt="" className="image-upload-preview" />
+                    ) : (
+                      <>
+                        <Upload size={24} />
+                        <span>Click to upload image</span>
+                        <span className="upload-hint">PNG, JPG up to 5 MB</span>
+                      </>
+                    )}
+                  </div>
+                  <input
+                    id="product-file-input"
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={handleFileChange}
+                  />
                 </div>
               </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Category *</label>
-                  <select defaultValue={selectedProduct?.category || ''}>
-                    <option value="">Select category</option>
-                    {categories.slice(1).map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Status</label>
-                  <select defaultValue={selectedProduct?.status || 'active'}>
-                    <option value="active">Active</option>
-                    <option value="low_stock">Low Stock</option>
-                    <option value="out_of_stock">Out of Stock</option>
-                  </select>
-                </div>
+
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? <Loader className="spin" size={18} /> : null}
+                  {isEditing ? 'Save changes' : 'Add product'}
+                </button>
               </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Price ($) *</label>
-                  <input type="number" step="0.01" defaultValue={selectedProduct?.price || ''} placeholder="0.00" />
-                </div>
-                <div className="form-group">
-                  <label>Stock Quantity *</label>
-                  <input type="number" defaultValue={selectedProduct?.stock || ''} placeholder="0" />
-                </div>
-              </div>
-              <div className="form-group">
-                <label>Description</label>
-                <textarea rows="3" placeholder="Enter product description"></textarea>
-              </div>
-              <div className="form-group">
-                <label>Product Image</label>
-                <div className="image-upload">
-                  <ImageIcon size={24} />
-                  <span>Click to upload or drag and drop</span>
-                  <span className="upload-hint">PNG, JPG up to 5MB</span>
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="btn btn-primary">{selectedProduct ? 'Save Changes' : 'Add Product'}</button>
-            </div>
+            </form>
           </div>
         </div>
       )}

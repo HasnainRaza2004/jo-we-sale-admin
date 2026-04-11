@@ -5,18 +5,16 @@ import {
   Plus,
   Edit2,
   Trash2,
-  MoreVertical,
   Mail,
   Phone,
   Calendar,
   UserCheck,
   UserX,
   Download,
-  ChevronLeft,
-  ChevronRight,
   X
 } from 'lucide-react';
 import './Users.css';
+import { PaginationBar } from '../components/PaginationBar';
 
 // Mock data for users
 const mockUsers = [
@@ -47,8 +45,6 @@ const Users = () => {
     return matchesSearch && matchesStatus;
   });
 
-  // Pagination
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
   const paginatedUsers = filteredUsers.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
@@ -60,7 +56,7 @@ const Users = () => {
   };
 
   const handleDelete = (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
+    if (window.confirm('Are you sure you want to delete this customer?')) {
       setUsers(users.filter(u => u.id !== userId));
     }
   };
@@ -88,8 +84,8 @@ const Users = () => {
       {/* Page Header */}
       <div className="page-header">
         <div>
-          <h1>Users</h1>
-          <p>Manage all registered users in the system</p>
+          <h1>Customers</h1>
+          <p>Manage customers across the platform</p>
         </div>
         <div className="header-actions">
           <button className="btn btn-secondary">
@@ -98,7 +94,7 @@ const Users = () => {
           </button>
           <button className="btn btn-primary" onClick={() => { setSelectedUser(null); setShowModal(true); }}>
             <Plus size={18} />
-            Add User
+            Add customer
           </button>
         </div>
       </div>
@@ -109,15 +105,15 @@ const Users = () => {
           <Search size={18} className="search-icon" />
           <input
             type="text"
-            placeholder="Search users..."
+            placeholder="Search customers..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
           />
         </div>
 
         <div className="filter-group">
           <Filter size={18} />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
@@ -130,19 +126,19 @@ const Users = () => {
       <div className="user-stats">
         <div className="user-stat-card">
           <span className="stat-number">{users.length}</span>
-          <span className="stat-label">Total Users</span>
+          <span className="stat-label">Total customers</span>
         </div>
         <div className="user-stat-card">
           <span className="stat-number">{users.filter(u => u.status === 'active').length}</span>
-          <span className="stat-label">Active Users</span>
+          <span className="stat-label">Active customers</span>
         </div>
         <div className="user-stat-card">
           <span className="stat-number">{users.filter(u => u.status === 'inactive').length}</span>
-          <span className="stat-label">Inactive Users</span>
+          <span className="stat-label">Inactive customers</span>
         </div>
         <div className="user-stat-card">
           <span className="stat-number">{users.filter(u => u.orders > 10).length}</span>
-          <span className="stat-label">Power Users</span>
+          <span className="stat-label">High-value customers</span>
         </div>
       </div>
 
@@ -151,7 +147,7 @@ const Users = () => {
         <table className="data-table">
           <thead>
             <tr>
-              <th>User</th>
+              <th>Customer</th>
               <th>Contact</th>
               <th>Orders</th>
               <th>Total Spent</th>
@@ -219,44 +215,20 @@ const Users = () => {
         </table>
       </div>
 
-      {/* Pagination */}
-      <div className="pagination">
-        <span className="pagination-info">
-          Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredUsers.length)} of {filteredUsers.length} users
-        </span>
-        <div className="pagination-controls">
-          <button 
-            className="pagination-btn" 
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage(currentPage - 1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          {[...Array(totalPages)].map((_, i) => (
-            <button
-              key={i}
-              className={`pagination-btn ${currentPage === i + 1 ? 'active' : ''}`}
-              onClick={() => setCurrentPage(i + 1)}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button 
-            className="pagination-btn" 
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage(currentPage + 1)}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </div>
+      <PaginationBar
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        filteredLength={filteredUsers.length}
+        itemsPerPage={itemsPerPage}
+        entityLabel="customers"
+      />
 
       {/* User Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>{selectedUser ? 'Edit User' : 'Add New User'}</h2>
+              <h2>{selectedUser ? 'Edit customer' : 'Add customer'}</h2>
               <button className="close-btn" onClick={() => setShowModal(false)}>
                 <X size={20} />
               </button>
@@ -285,7 +257,7 @@ const Users = () => {
             </div>
             <div className="modal-footer">
               <button className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="btn btn-primary">{selectedUser ? 'Save Changes' : 'Add User'}</button>
+              <button className="btn btn-primary">{selectedUser ? 'Save changes' : 'Add customer'}</button>
             </div>
           </div>
         </div>

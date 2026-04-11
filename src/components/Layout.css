@@ -36,6 +36,10 @@
   min-height: 70px;
 }
 
+.sidebar.closed .sidebar-header {
+  justify-content: center;
+}
+
 .logo {
   display: flex;
   align-items: center;
@@ -168,7 +172,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  padding: 12px 24px;
   background: white;
   border-bottom: 1px solid var(--border);
   z-index: 50;
@@ -227,19 +231,89 @@
   text-align: center;
 }
 
+.user-menu-wrap {
+  position: relative;
+}
+
 .user-menu {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
   background: var(--grey-light);
+  border: none;
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.2s;
+  font: inherit;
+  color: inherit;
 }
 
-.user-menu:hover {
+.user-menu:hover,
+.user-menu:focus-visible {
   background: #ddd;
+  outline: none;
+}
+
+.user-menu:focus-visible {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.user-menu--open {
+  background: #ddd;
+}
+
+.user-menu-chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+  color: var(--text-light);
+}
+
+.user-menu--open .user-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.user-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 8px);
+  box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.12));
+  z-index: 200;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-dark);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.user-menu-item:hover {
+  background: var(--grey-light);
+}
+
+.user-menu-item--danger {
+  color: #c0392b;
+}
+
+.user-menu-item--danger:hover {
+  background: rgba(231, 76, 60, 0.12);
 }
 
 .user-avatar {
@@ -273,7 +347,7 @@
 
 /* Main Content */
 .main-content {
-  padding: 24px;
+  padding: 20px 24px;
   min-height: calc(100vh - 70px);
 }
 

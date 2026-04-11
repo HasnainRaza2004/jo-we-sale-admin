@@ -12,41 +12,78 @@ import {
   Menu,
   X,
   Bell,
-  ChevronDown
+  ChevronDown,
+  GitBranch,
+  UserCircle,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { isSuperAdmin, panelRoleLabel } from '../utils/roles';
 import './Layout.css';
+
+const superAdminNav = [
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/products', icon: Package, label: 'Products' },
+  { to: '/orders', icon: ShoppingCart, label: 'Orders' },
+  { to: '/shops', icon: Store, label: 'Shops' },
+  { to: '/branches', icon: GitBranch, label: 'Branches' },
+  { to: '/customers', icon: Users, label: 'Customers' },
+  { to: '/categories', icon: FolderTree, label: 'Categories' },
+  { to: '/settings', icon: Settings, label: 'Settings' },
+];
+
+const shopAdminNav = [
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/products', icon: Package, label: 'Products' },
+  { to: '/orders', icon: ShoppingCart, label: 'Orders' },
+  { to: '/branches', icon: GitBranch, label: 'Branches' },
+  { to: '/profile', icon: UserCircle, label: 'Profile' },
+];
 
 const Layout = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [userMenuOpen, setUserMenuOpen] = React.useState(false);
+  const userMenuRef = React.useRef(null);
 
   const handleLogout = () => {
+    setUserMenuOpen(false);
     logout();
     navigate('/login');
   };
 
-  const navItems = [
-    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/users', icon: Users, label: 'Users' },
-    { to: '/shopkeepers', icon: Store, label: 'Shopkeepers' },
-    { to: '/products', icon: Package, label: 'Products' },
-    { to: '/categories', icon: FolderTree, label: 'Categories' },
-    { to: '/orders', icon: ShoppingCart, label: 'Orders' },
-    { to: '/settings', icon: Settings, label: 'Settings' },
-  ];
+  React.useEffect(() => {
+    if (!userMenuOpen) return undefined;
+    const close = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [userMenuOpen]);
+
+  const navItems = isSuperAdmin(user) ? superAdminNav : shopAdminNav;
 
   return (
     <div className="layout">
       {/* Sidebar */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : 'closed'} ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-header">
-          <div className="logo">
-            <Package size={28} className="logo-icon" />
-            {sidebarOpen && <span className="logo-text">Jo-We-Sale</span>}
-          </div>
+          {sidebarOpen && (
+            <div className="logo">
+              <Package size={28} className="logo-icon" />
+              <span className="logo-text">Jo-We-Sale</span>
+            </div>
+          )}
           <button className="toggle-btn desktop-only" onClick={() => setSidebarOpen(!sidebarOpen)}>
             <Menu size={20} />
           </button>
@@ -90,24 +127,71 @@ const Layout = () => {
             <button className="mobile-menu-btn" onClick={() => setMobileMenuOpen(true)}>
               <Menu size={24} />
             </button>
-            <h1 className="page-title">Admin Panel</h1>
+            <h1 className="page-title">
+              {isSuperAdmin(user) ? 'Super Admin' : 'Shop Admin'}
+            </h1>
           </div>
 
           <div className="header-right">
-            <button className="notification-btn">
+            <button className="notification-btn" type="button">
               <Bell size={20} />
               <span className="notification-badge">3</span>
             </button>
 
-            <div className="user-menu">
-              <div className="user-avatar">
-                {user?.userName?.charAt(0).toUpperCase() || 'A'}
-              </div>
-              <div className="user-info">
-                <span className="user-name">{user?.userName || 'Admin'}</span>
-                <span className="user-role">Administrator</span>
-              </div>
-              <ChevronDown size={16} />
+            <div className="user-menu-wrap" ref={userMenuRef}>
+              <button
+                type="button"
+                className={`user-menu ${userMenuOpen ? 'user-menu--open' : ''}`}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                aria-controls="layout-user-menu"
+                id="layout-user-menu-trigger"
+                onClick={() => setUserMenuOpen((open) => !open)}
+              >
+                <div className="user-avatar">
+                  {user?.userName?.charAt(0).toUpperCase() || 'A'}
+                </div>
+                <div className="user-info">
+                  <span className="user-name">{user?.userName || 'Admin'}</span>
+                  <span className="user-role">{panelRoleLabel(user)}</span>
+                </div>
+                <ChevronDown className="user-menu-chevron" size={16} aria-hidden />
+              </button>
+              {userMenuOpen && (
+                <div
+                  id="layout-user-menu"
+                  className="user-menu-dropdown"
+                  role="menu"
+                  aria-labelledby="layout-user-menu-trigger"
+                >
+                  {!isSuperAdmin(user) && (
+                    <NavLink
+                      role="menuitem"
+                      to="/profile"
+                      className="user-menu-item"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      <UserCircle size={18} />
+                      Profile
+                    </NavLink>
+                  )}
+                  {isSuperAdmin(user) && (
+                    <NavLink
+                      role="menuitem"
+                      to="/settings"
+                      className="user-menu-item"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      <Settings size={18} />
+                      Settings
+                    </NavLink>
+                  )}
+                  <button type="button" role="menuitem" className="user-menu-item user-menu-item--danger" onClick={handleLogout}>
+                    <LogOut size={18} />
+                    Log out
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>

@@ -1,6 +1,12 @@
 // API Configuration - matches the mobile app
 export const API_BASE_URL = 'https://api-erms.xqura.com/api';
 
+/** Panel login types — align with API `userDetail.userTypeId`. */
+export const USER_TYPE_ID = {
+  SUPER_ADMIN: 1,
+  SHOP_ADMIN: 2,
+};
+
 // API Endpoints
 export const API_ENDPOINTS = {
   // Auth
@@ -14,24 +20,26 @@ export const API_ENDPOINTS = {
   DELETE_USER: (id) => `/admin/users/${id}`,
   TOGGLE_USER_STATUS: (id) => `/admin/users/${id}/toggle-status`,
 
-  // Products
-  PRODUCTS: '/products',
-  PRODUCT_DETAILS: (id) => `/products/${id}`,
-  CREATE_PRODUCT: '/products',
-  UPDATE_PRODUCT: (id) => `/products/${id}`,
-  DELETE_PRODUCT: (id) => `/products/${id}`,
+  PRODUCTS: '/SW/GetAllProducts',
+  GET_PRODUCTS: '/SWA/GetProducts',
+  SAVE_PRODUCT: '/SW/SaveProduct',
+  DELETE_PRODUCT: (id) => `/SW/DeleteProduct/${id}`,
 
-  // Categories
   CATEGORIES: '/categories',
   CATEGORY_DETAILS: (id) => `/categories/${id}`,
   CREATE_CATEGORY: '/categories',
   UPDATE_CATEGORY: (id) => `/categories/${id}`,
   DELETE_CATEGORY: (id) => `/categories/${id}`,
 
+  PRODUCT_CATEGORIES: '/SWA/GetProductCategories',
+  SAVE_PRODUCT_CATEGORY: '/SWA/SaveProductCategory',
+
   // Orders
   ORDERS: '/admin/orders',
   ORDER_DETAILS: (id) => `/admin/orders/${id}`,
   UPDATE_ORDER_STATUS: (id) => `/admin/orders/${id}/status`,
+
+  PLATFORM_DASHBOARD_COUNT: '/SWADashboard/GetDashboardCount',
 
   // Dashboard Stats
   DASHBOARD_STATS: '/admin/dashboard/stats',
@@ -39,11 +47,10 @@ export const API_ENDPOINTS = {
   RECENT_ORDERS: '/admin/dashboard/recent-orders',
   TOP_PRODUCTS: '/admin/dashboard/top-products',
 
-  // Shopkeepers
-  SHOPKEEPERS: '/admin/shopkeepers',
-  SHOPKEEPER_DETAILS: (id) => `/admin/shopkeepers/${id}`,
-  APPROVE_SHOPKEEPER: (id) => `/admin/shopkeepers/${id}/approve`,
-  REJECT_SHOPKEEPER: (id) => `/admin/shopkeepers/${id}/reject`,
+  SHOPKEEPERS: '/SWA/GetShopkeepers',
+  SAVE_SHOPKEEPER: '/SWA/SaveShopkeeper',
+  SHOP_BRANCHES: '/SWA/GetShopBranches',
+  SAVE_SHOP_BRANCH: '/SWA/SaveShopBranch',
 
   // Settings
   SETTINGS: '/admin/settings',

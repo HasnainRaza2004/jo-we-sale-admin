@@ -1,0 +1,59 @@
+.profile-page {
+  max-width: 640px;
+}
+
+.profile-page .page-header {
+  margin-bottom: 1.5rem;
+}
+
+.profile-page .page-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+}
+
+.profile-page .page-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.profile-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b8860b22, #b8860b44);
+  color: #8a6a09;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-details {
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-details dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+}
+
+.profile-details dd {
+  margin: 0;
+  font-size: 1rem;
+  color: #0f172a;
+}

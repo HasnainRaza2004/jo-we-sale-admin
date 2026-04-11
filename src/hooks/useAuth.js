@@ -1,5 +1,6 @@
 import { useState, useEffect, createContext, useContext } from "react";
 import { STORAGE_KEYS } from "../config/constants";
+import { canAccessPanel } from "../utils/roles";
 import apiClient from "../config/api";
 import { API_ENDPOINTS } from "../config/constants";
 
@@ -35,10 +36,10 @@ export const AuthProvider = ({ children }) => {
       }
 
       if (userDetail) {
-        // Check if user is admin (userTypeId: 1 = Admin)
-        const isAdmin = userDetail.userTypeId === 1;
-        if (!isAdmin) {
-          throw new Error("Access denied. Admin credentials required.");
+        if (!canAccessPanel(userDetail)) {
+          throw new Error(
+            "Access denied. Super Admin or Shop Admin credentials required.",
+          );
         }
         localStorage.setItem(
           STORAGE_KEYS.USER_DATA,

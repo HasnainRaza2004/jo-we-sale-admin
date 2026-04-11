@@ -4,8 +4,6 @@ import {
   Filter,
   Eye,
   Download,
-  ChevronLeft,
-  ChevronRight,
   X,
   Package,
   Truck,
@@ -17,6 +15,7 @@ import {
   User
 } from 'lucide-react';
 import './Orders.css';
+import { PaginationBar } from '../components/PaginationBar';
 
 // Mock orders data
 const mockOrders = [
@@ -105,8 +104,6 @@ const Orders = () => {
     return matchesSearch && matchesStatus;
   });
 
-  // Pagination
-  const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
   const paginatedOrders = filteredOrders.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
@@ -218,13 +215,13 @@ const Orders = () => {
             type="text"
             placeholder="Search by order ID or customer..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
           />
         </div>
 
         <div className="filter-group">
           <Filter size={18} />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}>
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
             <option value="processing">Processing</option>
@@ -301,37 +298,13 @@ const Orders = () => {
         </table>
       </div>
 
-      {/* Pagination */}
-      <div className="pagination">
-        <span className="pagination-info">
-          Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredOrders.length)} of {filteredOrders.length} orders
-        </span>
-        <div className="pagination-controls">
-          <button 
-            className="pagination-btn" 
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage(currentPage - 1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          {[...Array(totalPages)].map((_, i) => (
-            <button
-              key={i}
-              className={`pagination-btn ${currentPage === i + 1 ? 'active' : ''}`}
-              onClick={() => setCurrentPage(i + 1)}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button 
-            className="pagination-btn" 
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage(currentPage + 1)}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </div>
+      <PaginationBar
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        filteredLength={filteredOrders.length}
+        itemsPerPage={itemsPerPage}
+        entityLabel="orders"
+      />
 
       {/* Order Details Modal */}
       {showModal && selectedOrder && (

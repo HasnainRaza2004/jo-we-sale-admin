@@ -34,7 +34,7 @@ const Login = () => {
       };
 
       await login(credentials);
-      // navigate('/dashboard');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Login failed. Please try again.');
     } finally {
@@ -139,7 +139,7 @@ const Login = () => {
           </form>
 
           <div className="login-footer">
-            <p>Admin access only. Unauthorized access is prohibited.</p>
+            <p>Super Admin and Shop Admin accounts only. Unauthorized access is prohibited.</p>
           </div>
         </div>
       </div>
