@@ -1,0 +1,33 @@
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.star-rating__btn {
+  padding: 4px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--grey);
+  line-height: 0;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.star-rating__btn:hover {
+  color: var(--primary-light);
+  transform: scale(1.08);
+}
+
+.star-rating__btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.star-rating__btn--filled {
+  color: var(--primary);
+}
+
+.star-rating__icon {
+  display: block;
+}

@@ -19,29 +19,16 @@ import {
   Wrench,
   Globe,
 } from 'lucide-react';
-import PhoneInput, { parsePhoneNumber } from 'react-phone-number-input';
+import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
 import { useToast } from '../components/ToastProvider';
 import { PaginationBar } from '../components/PaginationBar';
+import StarRatingInput from '../components/StarRatingInput';
 import './Users.css';
 import './Shopkeepers.css';
-
-const DEFAULT_PHONE_COUNTRY = 'ZA';
-
-/** Normalize to E.164 for API; keeps partial international strings that start with "+". */
-const toInternationalE164 = (val) => {
-  const s = val != null ? String(val).trim() : '';
-  if (!s) return '';
-  try {
-    const parsed = parsePhoneNumber(s, DEFAULT_PHONE_COUNTRY);
-    if (parsed) return parsed.format('E.164');
-  } catch {
-    /* ignore */
-  }
-  return s.startsWith('+') ? s : '';
-};
+import { DEFAULT_PHONE_COUNTRY, toInternationalE164 } from '../utils/phoneInternational';
 
 /** Mock business types (id 1–5) until API provides a lookup endpoint. */
 const MOCK_BUSINESS_TYPES = [
@@ -146,34 +133,6 @@ const BusinessTypeDropdown = ({ value, onChange }) => {
           })}
         </ul>
       )}
-    </div>
-  );
-};
-
-const StarRatingInput = ({ value, onChange }) => {
-  const selected = Math.min(5, Math.max(0, Number(value) || 0));
-  return (
-    <div className="star-rating" role="group" aria-label="Rating">
-      {[1, 2, 3, 4, 5].map((i) => {
-        const filled = i <= selected;
-        return (
-          <button
-            key={i}
-            type="button"
-            className={`star-rating__btn ${filled ? 'star-rating__btn--filled' : ''}`}
-            onClick={() => onChange(i)}
-            aria-label={`${i} of 5 stars`}
-            aria-pressed={filled}
-          >
-            <Star
-              size={28}
-              className="star-rating__icon"
-              fill={filled ? 'currentColor' : 'none'}
-              strokeWidth={filled ? 0 : 1.75}
-            />
-          </button>
-        );
-      })}
     </div>
   );
 };

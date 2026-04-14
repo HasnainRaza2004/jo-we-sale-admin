@@ -381,6 +381,110 @@
   animation: modalSlide 0.3s ease;
 }
 
+.users-page .modal--lg {
+  max-width: 720px;
+}
+
+.users-page .modal {
+  --PhoneInput-color--focus: var(--primary);
+}
+
+/* react-phone-number-input — align with shopkeeper form */
+.users-page .modal .phone-input.PhoneInput {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  padding-left: 8px;
+  transition: border-color 0.2s;
+}
+
+.users-page .modal .phone-input.PhoneInput:focus-within {
+  border-color: var(--primary);
+}
+
+.users-page .modal .phone-input .PhoneInputInput {
+  border: none;
+  box-shadow: none;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  min-height: 42px;
+}
+
+.users-page .modal .phone-input .PhoneInputInput:focus {
+  outline: none;
+}
+
+.users-page .modal .phone-input .PhoneInputCountry {
+  margin-right: 4px;
+}
+
+.users-page .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.users-page .form-row .form-group {
+  margin: 0;
+}
+
+.users-page .customers-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 16px;
+  color: var(--text-light);
+}
+
+.users-page .customers-error {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+}
+
+.users-page .customers-form-error {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+.users-page .customers-empty {
+  text-align: center;
+  padding: 40px 16px !important;
+  color: var(--text-light);
+}
+
+.users-page .form-group--check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.users-page .form-group--check input {
+  width: auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.users-page .spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@media (max-width: 600px) {
+  .users-page .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 @keyframes modalSlide {
   from {
     transform: translateY(-20px);

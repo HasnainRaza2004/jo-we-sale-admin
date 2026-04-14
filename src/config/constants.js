@@ -52,6 +52,9 @@ export const API_ENDPOINTS = {
   SHOP_BRANCHES: '/SWA/GetShopBranches',
   SAVE_SHOP_BRANCH: '/SWA/SaveShopBranch',
 
+  GET_CUSTOMERS: '/SWA/GetCustomers',
+  SAVE_CUSTOMER: '/SWA/SaveCustomer',
+
   // Settings
   SETTINGS: '/admin/settings',
   UPDATE_SETTINGS: '/admin/settings',
