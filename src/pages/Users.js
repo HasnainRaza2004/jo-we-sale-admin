@@ -21,6 +21,12 @@ import { API_ENDPOINTS } from '../config/constants';
 import { useToast } from '../components/ToastProvider';
 import { PaginationBar } from '../components/PaginationBar';
 import StarRatingInput from '../components/StarRatingInput';
+import { Button, FormField, FormInput, FormRow, FormSelect, RadioGroup } from '../components/ui';
+
+const STATUS_OPTIONS = [
+  { value: true, label: 'Active' },
+  { value: false, label: 'Inactive' },
+];
 
 const parseCustomerList = (data) => {
   if (Array.isArray(data)) return data;
@@ -29,12 +35,16 @@ const parseCustomerList = (data) => {
   return [];
 };
 
+const shopkeeperKey = (s) => Number(s.shopkeeperId ?? s.id) || 0;
+const shopDisplayName = (s) => (s.businessName || s.name || 'Unnamed shop').trim() || 'Unnamed shop';
+
 const customerRowId = (c) => Number(c.customerId ?? c.id) || 0;
 
 const isActiveCustomer = (c) => c.status !== false && c.status !== 'false';
 
 const EMPTY_FORM = {
   customerId: 0,
+  shopkeeperId: '',
   customerCode: '',
   custName: '',
   custAccountCode: '',
@@ -54,6 +64,7 @@ const EMPTY_FORM = {
 
 const rowToForm = (c) => ({
   customerId: customerRowId(c),
+  shopkeeperId: c.shopkeeperId != null && c.shopkeeperId !== '' ? String(c.shopkeeperId) : '',
   customerCode: c.customerCode ?? '',
   custName: c.custName ?? c.name ?? '',
   custAccountCode: c.custAccountCode ?? '',
@@ -73,6 +84,7 @@ const rowToForm = (c) => ({
 
 const buildPayloadFromForm = (formData) => ({
   customerId: Number(formData.customerId) || 0,
+  shopkeeperId: Number(formData.shopkeeperId) || 0,
   customerCode: formData.customerCode,
   custName: formData.custName,
   custAccountCode: formData.custAccountCode,
@@ -111,7 +123,21 @@ const Users = () => {
   const [submitError, setSubmitError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [togglingId, setTogglingId] = useState(null);
+  const [shops, setShops] = useState([]);
+  const [shopsLoading, setShopsLoading] = useState(true);
   const itemsPerPage = 5;
+
+  const fetchShops = useCallback(async () => {
+    setShopsLoading(true);
+    try {
+      const { data } = await apiClient.get(API_ENDPOINTS.SHOPKEEPERS);
+      setShops(parseCustomerList(data));
+    } catch {
+      setShops([]);
+    } finally {
+      setShopsLoading(false);
+    }
+  }, []);
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
@@ -129,8 +155,11 @@ const Users = () => {
   }, []);
 
   useEffect(() => {
+    fetchShops();
     fetchCustomers();
-  }, [fetchCustomers]);
+  }, [fetchShops, fetchCustomers]);
+
+  const hasShops = shops.some((s) => shopkeeperKey(s) > 0);
 
   const filteredCustomers = customers.filter((c) => {
     const q = searchQuery.toLowerCase().trim();
@@ -208,6 +237,10 @@ const Users = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!Number(formData.shopkeeperId)) {
+      setSubmitError('Select a shop for this customer.');
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -261,14 +294,12 @@ const Users = () => {
           <p>Manage customers across the platform</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-secondary" disabled title="Export is not available yet">
-            <Download size={18} />
+          <Button variant="secondary" disabled icon={<Download size={18} />} title="Export is not available yet">
             Export
-          </button>
-          <button type="button" className="btn btn-primary" onClick={openAdd}>
-            <Plus size={18} />
+          </Button>
+          <Button variant="primary" icon={<Plus size={18} />} onClick={openAdd}>
             Add customer
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -448,79 +479,59 @@ const Users = () => {
               <div className="modal-body">
                 {submitError && <div className="customers-form-error">{submitError}</div>}
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="custName">Customer name</label>
-                    <input
-                      id="custName"
-                      name="custName"
-                      value={formData.custName}
-                      onChange={handleChange}
-                      placeholder="Name"
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="customerCode">Customer code</label>
-                    <input
-                      id="customerCode"
-                      name="customerCode"
-                      value={formData.customerCode}
-                      onChange={handleChange}
-                      placeholder="Code"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="custAccountCode">Account code</label>
-                    <input
-                      id="custAccountCode"
-                      name="custAccountCode"
-                      value={formData.custAccountCode}
-                      onChange={handleChange}
-                      placeholder="Account code"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="email">Email</label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="Email"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="address">Address</label>
-                  <input
-                    id="address"
-                    name="address"
-                    value={formData.address}
+                <FormRow cols={2}>
+                  <FormSelect
+                    label="Shop"
+                    name="shopkeeperId"
+                    value={formData.shopkeeperId}
                     onChange={handleChange}
-                    placeholder="Address"
+                    required
+                    disabled={shopsLoading || !hasShops}
+                    placeholder="Select shop…"
+                    options={shops
+                      .filter((s) => shopkeeperKey(s) > 0)
+                      .map((s) => ({
+                        value: String(shopkeeperKey(s)),
+                        label: shopDisplayName(s),
+                      }))}
                   />
-                </div>
+                  <FormInput
+                    label="Customer name"
+                    name="custName"
+                    value={formData.custName}
+                    onChange={handleChange}
+                    placeholder="Full name"
+                    required
+                  />
+                </FormRow>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Phone</label>
-                    <PhoneInput
-                      international
-                      defaultCountry={DEFAULT_PHONE_COUNTRY}
-                      value={formData.phoneNo || undefined}
-                      onChange={(v) => setFormData((prev) => ({ ...prev, phoneNo: v || '' }))}
-                      className="phone-input"
-                      numberInputProps={{ name: 'phoneNo', type: 'tel', autoComplete: 'tel' }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Mobile</label>
+                <FormRow cols={3}>
+                  <FormInput
+                    label="Customer code"
+                    name="customerCode"
+                    value={formData.customerCode}
+                    onChange={handleChange}
+                    placeholder="e.g. CUST-001"
+                  />
+                  <FormInput
+                    label="Account code"
+                    name="custAccountCode"
+                    value={formData.custAccountCode}
+                    onChange={handleChange}
+                    placeholder="Account code"
+                  />
+                  <FormInput
+                    label="Email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="name@example.com"
+                  />
+                </FormRow>
+
+                <FormRow cols={2}>
+                  <FormField label="Mobile">
                     <PhoneInput
                       international
                       defaultCountry={DEFAULT_PHONE_COUNTRY}
@@ -529,134 +540,116 @@ const Users = () => {
                       className="phone-input"
                       numberInputProps={{ name: 'mobileNo', type: 'tel', autoComplete: 'tel' }}
                     />
-                  </div>
-                </div>
+                  </FormField>
+                  <FormField label="Phone">
+                    <PhoneInput
+                      international
+                      defaultCountry={DEFAULT_PHONE_COUNTRY}
+                      value={formData.phoneNo || undefined}
+                      onChange={(v) => setFormData((prev) => ({ ...prev, phoneNo: v || '' }))}
+                      className="phone-input"
+                      numberInputProps={{ name: 'phoneNo', type: 'tel', autoComplete: 'tel' }}
+                    />
+                  </FormField>
+                </FormRow>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="ntn">NTN</label>
-                    <input
-                      id="ntn"
-                      name="ntn"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={formData.ntn}
-                      onChange={handleDigitsOnlyChange}
-                      placeholder="Numbers only"
-                      title="Numbers only"
-                      maxLength={20}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="cnic">CNIC</label>
-                    <input
-                      id="cnic"
-                      name="cnic"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={formData.cnic}
-                      onChange={handleDigitsOnlyChange}
-                      placeholder="Numbers only"
-                      title="Numbers only"
-                      maxLength={13}
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
+                <FormInput
+                  label="Address"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  placeholder="Street, city, postal code"
+                />
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="latitude">Latitude</label>
-                    <input
-                      id="latitude"
-                      name="latitude"
-                      type="text"
-                      inputMode="decimal"
-                      value={formData.latitude}
-                      onChange={handleCoordChange}
-                      placeholder="0"
-                      title="Numbers, optional minus and decimal point"
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="longitude">Longitude</label>
-                    <input
-                      id="longitude"
-                      name="longitude"
-                      type="text"
-                      inputMode="decimal"
-                      value={formData.longitude}
-                      onChange={handleCoordChange}
-                      placeholder="0"
-                      title="Numbers, optional minus and decimal point"
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
+                <FormRow cols={3}>
+                  <FormInput
+                    label="NTN"
+                    name="ntn"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={formData.ntn}
+                    onChange={handleDigitsOnlyChange}
+                    placeholder="Enter NTN"
+                    maxLength={20}
+                    autoComplete="off"
+                  />
+                  <FormInput
+                    label="CNIC"
+                    name="cnic"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={formData.cnic}
+                    onChange={handleDigitsOnlyChange}
+                    placeholder="13-digit CNIC number"
+                    maxLength={13}
+                    autoComplete="off"
+                  />
+                  <FormInput
+                    label="Payment term ID"
+                    name="paymentTermId"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={formData.paymentTermId}
+                    onChange={handleDigitsOnlyChange}
+                    placeholder="0"
+                    autoComplete="off"
+                  />
+                </FormRow>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Rating</label>
+                <FormRow cols={3}>
+                  <FormInput
+                    label="Latitude"
+                    name="latitude"
+                    inputMode="decimal"
+                    value={formData.latitude}
+                    onChange={handleCoordChange}
+                    placeholder="0"
+                    autoComplete="off"
+                  />
+                  <FormInput
+                    label="Longitude"
+                    name="longitude"
+                    inputMode="decimal"
+                    value={formData.longitude}
+                    onChange={handleCoordChange}
+                    placeholder="0"
+                    autoComplete="off"
+                  />
+                  <FormInput
+                    label="Discount"
+                    name="discount"
+                    inputMode="decimal"
+                    value={formData.discount}
+                    onChange={handleUnsignedDecimalChange}
+                    placeholder="0"
+                    autoComplete="off"
+                  />
+                </FormRow>
+
+                <FormRow cols={2}>
+                  <FormField label="Rating" legend>
                     <StarRatingInput
                       value={formData.ratingId}
                       onChange={(n) => setFormData((prev) => ({ ...prev, ratingId: n }))}
                     />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="paymentTermId">Payment term ID</label>
-                    <input
-                      id="paymentTermId"
-                      name="paymentTermId"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={formData.paymentTermId}
-                      onChange={handleDigitsOnlyChange}
-                      placeholder="0"
-                      title="Numbers only"
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="discount">Discount</label>
-                    <input
-                      id="discount"
-                      name="discount"
-                      type="text"
-                      inputMode="decimal"
-                      value={formData.discount}
-                      onChange={handleUnsignedDecimalChange}
-                      placeholder="0"
-                      title="Numbers only; optional decimal point"
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div className="form-group form-group--check">
-                    <input
-                      id="status"
-                      name="status"
-                      type="checkbox"
-                      checked={Boolean(formData.status)}
-                      onChange={handleChange}
-                    />
-                    <label htmlFor="status">Active</label>
-                  </div>
-                </div>
+                  </FormField>
+                  <RadioGroup
+                    label="Status"
+                    name="customer-status"
+                    ariaLabel="Customer status"
+                    value={formData.status}
+                    options={STATUS_OPTIONS}
+                    onChange={(v) => setFormData((prev) => ({ ...prev, status: v }))}
+                  />
+                </FormRow>
               </div>
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setShowModal(false)}>
+                <Button variant="secondary" disabled={submitting} onClick={() => setShowModal(false)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Saving…' : Number(formData.customerId) > 0 ? 'Save changes' : 'Add customer'}
-                </button>
+                </Button>
+                <Button type="submit" variant="primary" loading={submitting}>
+                  {Number(formData.customerId) > 0 ? 'Save changes' : 'Add customer'}
+                </Button>
               </div>
             </form>
           </div>

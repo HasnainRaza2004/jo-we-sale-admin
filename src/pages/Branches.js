@@ -16,8 +16,14 @@ import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
 import { useToast } from '../components/ToastProvider';
 import { PaginationBar } from '../components/PaginationBar';
+import { Button, FormField, FormInput, FormRow, FormSelect, RadioGroup } from '../components/ui';
 import './Users.css';
 import './Branches.css';
+
+const STATUS_OPTIONS = [
+  { value: true, label: 'Active' },
+  { value: false, label: 'Inactive' },
+];
 
 const DEFAULT_PHONE_COUNTRY = 'ZA';
 
@@ -211,10 +217,15 @@ const Branches = () => {
           <p>Manage shop branch locations.</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-primary" onClick={openAdd} disabled={shopsLoading}>
-            {shopsLoading ? <Loader className="spin" size={18} /> : <Plus size={18} />}
+          <Button
+            variant="primary"
+            onClick={openAdd}
+            disabled={shopsLoading}
+            loading={shopsLoading}
+            icon={<Plus size={18} />}
+          >
             Add branch
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -357,45 +368,35 @@ const Branches = () => {
               </div>
               <div className="modal-body branch-modal__body">
                 {submitError && <div className="branches-form-error">{submitError}</div>}
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="branch-shopkeeperId">Shop</label>
-                    <select
-                      id="branch-shopkeeperId"
-                      name="shopkeeperId"
-                      value={formData.shopkeeperId}
-                      onChange={handleChange}
-                      required
-                      disabled={shopsLoading || !hasShops}
-                    >
-                      <option value="">Select shop…</option>
-                      {shops
-                        .filter((s) => shopkeeperKey(s) > 0)
-                        .map((s) => {
-                          const id = shopkeeperKey(s);
-                          return (
-                            <option key={id} value={String(id)}>
-                              {shopDisplayName(s)}
-                            </option>
-                          );
-                        })}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="branch-branchName">Branch name</label>
-                    <input
-                      id="branch-branchName"
-                      name="branchName"
-                      value={formData.branchName}
-                      onChange={handleChange}
-                      placeholder="e.g. Downtown store"
-                      autoComplete="organization-title"
-                    />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Phone</label>
+                <FormRow cols={2}>
+                  <FormSelect
+                    label="Shop"
+                    id="branch-shopkeeperId"
+                    name="shopkeeperId"
+                    value={formData.shopkeeperId}
+                    onChange={handleChange}
+                    required
+                    disabled={shopsLoading || !hasShops}
+                    placeholder="Select shop…"
+                    options={shops
+                      .filter((s) => shopkeeperKey(s) > 0)
+                      .map((s) => ({
+                        value: String(shopkeeperKey(s)),
+                        label: shopDisplayName(s),
+                      }))}
+                  />
+                  <FormInput
+                    label="Branch name"
+                    id="branch-branchName"
+                    name="branchName"
+                    value={formData.branchName}
+                    onChange={handleChange}
+                    placeholder="e.g. Downtown store"
+                    autoComplete="organization-title"
+                  />
+                </FormRow>
+                <FormRow cols={2}>
+                  <FormField label="Phone">
                     <PhoneInput
                       international
                       defaultCountry={DEFAULT_PHONE_COUNTRY}
@@ -404,9 +405,8 @@ const Branches = () => {
                       className="phone-input"
                       numberInputProps={{ name: 'phoneNo', type: 'tel', autoComplete: 'tel' }}
                     />
-                  </div>
-                  <div className="form-group">
-                    <label>Mobile</label>
+                  </FormField>
+                  <FormField label="Mobile">
                     <PhoneInput
                       international
                       defaultCountry={DEFAULT_PHONE_COUNTRY}
@@ -415,87 +415,66 @@ const Branches = () => {
                       className="phone-input"
                       numberInputProps={{ name: 'mobileNumber', type: 'tel', autoComplete: 'tel' }}
                     />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="branch-email">Email</label>
-                    <input
-                      id="branch-email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      autoComplete="email"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="branch-address">Address</label>
-                    <input
-                      id="branch-address"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleChange}
-                      placeholder="Street, city…"
-                    />
-                  </div>
-                </div>
-                <div className="form-row form-row--3">
-                  <div className="form-group">
-                    <label htmlFor="branch-latitude">Latitude</label>
-                    <input
-                      id="branch-latitude"
-                      name="latitude"
-                      type="number"
-                      step="any"
-                      value={formData.latitude}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="branch-longitude">Longitude</label>
-                    <input
-                      id="branch-longitude"
-                      name="longitude"
-                      type="number"
-                      step="any"
-                      value={formData.longitude}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <span className="form-group__legend">Status</span>
-                    <div className="status-radio-row" role="radiogroup" aria-label="Branch status">
-                      <label className="status-radio">
-                        <input
-                          type="radio"
-                          name="branch-status"
-                          checked={formData.status === true}
-                          onChange={() => setFormData((prev) => ({ ...prev, status: true }))}
-                        />
-                        <span>Active</span>
-                      </label>
-                      <label className="status-radio">
-                        <input
-                          type="radio"
-                          name="branch-status"
-                          checked={formData.status === false}
-                          onChange={() => setFormData((prev) => ({ ...prev, status: false }))}
-                        />
-                        <span>Inactive</span>
-                      </label>
-                    </div>
-                  </div>
-                </div>
+                  </FormField>
+                </FormRow>
+                <FormRow cols={2}>
+                  <FormInput
+                    label="Email"
+                    id="branch-email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                  />
+                  <FormInput
+                    label="Address"
+                    id="branch-address"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    placeholder="Street, city…"
+                  />
+                </FormRow>
+                <FormRow cols={3}>
+                  <FormInput
+                    label="Latitude"
+                    id="branch-latitude"
+                    name="latitude"
+                    type="number"
+                    step="any"
+                    value={formData.latitude}
+                    onChange={handleChange}
+                    placeholder="0"
+                  />
+                  <FormInput
+                    label="Longitude"
+                    id="branch-longitude"
+                    name="longitude"
+                    type="number"
+                    step="any"
+                    value={formData.longitude}
+                    onChange={handleChange}
+                    placeholder="0"
+                  />
+                  <RadioGroup
+                    label="Status"
+                    name="branch-status"
+                    ariaLabel="Branch status"
+                    value={formData.status}
+                    options={STATUS_OPTIONS}
+                    onChange={(v) => setFormData((prev) => ({ ...prev, status: v }))}
+                  />
+                </FormRow>
               </div>
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setShowModal(false)}>
+                <Button variant="secondary" disabled={submitting} onClick={() => setShowModal(false)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submitting || !hasShops}>
-                  {submitting ? <Loader className="spin" size={18} /> : null}
+                </Button>
+                <Button type="submit" variant="primary" loading={submitting} disabled={!hasShops}>
                   {Number(formData.branchID) > 0 ? 'Update branch' : 'Save branch'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

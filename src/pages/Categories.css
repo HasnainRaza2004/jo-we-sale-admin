@@ -91,14 +91,9 @@
   color: #721c24;
 }
 
-/* Modal */
+/* Modal — inherits shared base from Users.css */
 .category-modal {
-  max-width: 440px;
-}
-
-.category-modal__body {
-  padding: 20px 24px !important;
-  gap: 18px !important;
+  max-width: 520px;
 }
 
 .categories-form-error {
@@ -107,37 +102,6 @@
   background: #fdecea;
   color: #c0392b;
   font-size: 0.9rem;
-}
-
-.category-modal .form-group__legend {
-  font-weight: 500;
-  font-size: 0.9rem;
-  color: var(--text-dark);
-  display: block;
-  margin-bottom: 8px;
-}
-
-.category-modal .status-radio-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.category-modal .status-radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text-dark);
-}
-
-.category-modal .status-radio input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary);
-  cursor: pointer;
 }
 
 .modal-footer .btn-primary {

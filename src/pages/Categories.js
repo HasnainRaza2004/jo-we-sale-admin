@@ -13,8 +13,14 @@ import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
 import { useToast } from '../components/ToastProvider';
 import { PaginationBar } from '../components/PaginationBar';
+import { Button, FormInput, FormRow, RadioGroup } from '../components/ui';
 import './Users.css';
 import './Categories.css';
+
+const STATUS_OPTIONS = [
+  { value: true, label: 'Active' },
+  { value: false, label: 'Inactive' },
+];
 
 const EMPTY_FORM = {
   id: 0,
@@ -140,10 +146,9 @@ const Categories = () => {
           <p>Manage product categories</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-primary" onClick={openAdd}>
-            <Plus size={18} />
+          <Button variant="primary" icon={<Plus size={18} />} onClick={openAdd}>
             Add category
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -267,9 +272,9 @@ const Categories = () => {
               </div>
               <div className="modal-body category-modal__body">
                 {submitError && <div className="categories-form-error">{submitError}</div>}
-                <div className="form-group">
-                  <label htmlFor="cat-categoryType">Category type</label>
-                  <input
+                <FormRow cols={2}>
+                  <FormInput
+                    label="Category type"
                     id="cat-categoryType"
                     name="categoryType"
                     value={formData.categoryType}
@@ -277,39 +282,23 @@ const Categories = () => {
                     placeholder="e.g. Grocery"
                     required
                   />
-                </div>
-                <div className="form-group">
-                  <span className="form-group__legend">Status</span>
-                  <div className="status-radio-row" role="radiogroup" aria-label="Category status">
-                    <label className="status-radio">
-                      <input
-                        type="radio"
-                        name="cat-isActive"
-                        checked={formData.isActive === true}
-                        onChange={() => setFormData((prev) => ({ ...prev, isActive: true }))}
-                      />
-                      <span>Active</span>
-                    </label>
-                    <label className="status-radio">
-                      <input
-                        type="radio"
-                        name="cat-isActive"
-                        checked={formData.isActive === false}
-                        onChange={() => setFormData((prev) => ({ ...prev, isActive: false }))}
-                      />
-                      <span>Inactive</span>
-                    </label>
-                  </div>
-                </div>
+                  <RadioGroup
+                    label="Status"
+                    name="cat-isActive"
+                    ariaLabel="Category status"
+                    value={formData.isActive}
+                    options={STATUS_OPTIONS}
+                    onChange={(v) => setFormData((prev) => ({ ...prev, isActive: v }))}
+                  />
+                </FormRow>
               </div>
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setShowModal(false)}>
+                <Button variant="secondary" disabled={submitting} onClick={() => setShowModal(false)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? <Loader className="spin" size={18} /> : null}
+                </Button>
+                <Button type="submit" variant="primary" loading={submitting}>
                   {Number(formData.id) > 0 ? 'Update' : 'Save'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

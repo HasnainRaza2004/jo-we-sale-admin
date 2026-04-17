@@ -26,9 +26,15 @@ import { API_ENDPOINTS } from '../config/constants';
 import { useToast } from '../components/ToastProvider';
 import { PaginationBar } from '../components/PaginationBar';
 import StarRatingInput from '../components/StarRatingInput';
+import { Button, FormField, FormInput, FormRow, RadioGroup } from '../components/ui';
 import './Users.css';
 import './Shopkeepers.css';
 import { DEFAULT_PHONE_COUNTRY, toInternationalE164 } from '../utils/phoneInternational';
+
+const STATUS_OPTIONS = [
+  { value: true, label: 'Active' },
+  { value: false, label: 'Inactive' },
+];
 
 /** Mock business types (id 1–5) until API provides a lookup endpoint. */
 const MOCK_BUSINESS_TYPES = [
@@ -304,10 +310,9 @@ const Shopkeepers = () => {
           <p>Add, edit, and list shops</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-primary" onClick={openAdd}>
-            <Plus size={18} />
+          <Button variant="primary" icon={<Plus size={18} />} onClick={openAdd}>
             Add shop
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -555,14 +560,14 @@ const Shopkeepers = () => {
 
               {/* Footer */}
               <div className="sd-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setDetailShop(null)}>Close</button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
+                <Button variant="secondary" onClick={() => setDetailShop(null)}>Close</Button>
+                <Button
+                  variant="primary"
+                  icon={<Edit2 size={16} />}
                   onClick={() => { openEdit(d); setDetailShop(null); }}
                 >
-                  <Edit2 size={16} /> Edit
-                </button>
+                  Edit
+                </Button>
               </div>
             </div>
           </div>
@@ -581,71 +586,71 @@ const Shopkeepers = () => {
               </div>
               <div className="modal-body">
                 {submitError && <div className="shopkeepers-form-error">{submitError}</div>}
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Shopkeeper name *</label>
-                    <input name="shopkeeperName" value={formData.shopkeeperName} onChange={handleChange} required placeholder="Owner / contact name" />
-                  </div>
-                  <div className="form-group">
-                    <label>Business name *</label>
-                    <input name="businessName" value={formData.businessName} onChange={handleChange} required placeholder="Store or business name" />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Business type</label>
+                <FormRow cols={2}>
+                  <FormInput
+                    label="Shopkeeper name"
+                    name="shopkeeperName"
+                    value={formData.shopkeeperName}
+                    onChange={handleChange}
+                    required
+                    placeholder="Owner / contact name"
+                  />
+                  <FormInput
+                    label="Business name"
+                    name="businessName"
+                    value={formData.businessName}
+                    onChange={handleChange}
+                    required
+                    placeholder="Store or business name"
+                  />
+                </FormRow>
+                <FormRow cols={2}>
+                  <FormField label="Business type">
                     <BusinessTypeDropdown
                       value={formData.businessTypeId}
                       onChange={(v) => setFormData((prev) => ({ ...prev, businessTypeId: v }))}
                     />
-                  </div>
-                  <div className="form-group">
-                    <label>Rating</label>
+                  </FormField>
+                  <FormField label="Rating" legend>
                     <StarRatingInput
                       value={formData.ratingId}
                       onChange={(n) => setFormData((prev) => ({ ...prev, ratingId: n }))}
                     />
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label>Address</label>
-                  <input name="address" value={formData.address} onChange={handleChange} placeholder="Street, city…" />
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>NTN</label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      name="ntn"
-                      value={formData.ntn}
-                      onChange={handleDigitsOnlyChange}
-                      placeholder="Numbers only"
-                      title="Numbers only"
-                      maxLength={20}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>CNIC</label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      name="cnic"
-                      value={formData.cnic}
-                      onChange={handleDigitsOnlyChange}
-                      placeholder="Numbers only"
-                      title="Numbers only"
-                      maxLength={13}
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Phone</label>
+                  </FormField>
+                </FormRow>
+                <FormInput
+                  label="Address"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  placeholder="Street, city…"
+                />
+                <FormRow cols={2}>
+                  <FormInput
+                    label="NTN"
+                    name="ntn"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={formData.ntn}
+                    onChange={handleDigitsOnlyChange}
+                    placeholder="Enter NTN"
+                    maxLength={20}
+                    autoComplete="off"
+                  />
+                  <FormInput
+                    label="CNIC"
+                    name="cnic"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={formData.cnic}
+                    onChange={handleDigitsOnlyChange}
+                    placeholder="13-digit CNIC number"
+                    maxLength={13}
+                    autoComplete="off"
+                  />
+                </FormRow>
+                <FormRow cols={2}>
+                  <FormField label="Phone">
                     <PhoneInput
                       international
                       defaultCountry={DEFAULT_PHONE_COUNTRY}
@@ -654,9 +659,8 @@ const Shopkeepers = () => {
                       className="phone-input"
                       numberInputProps={{ name: 'phoneNo', type: 'tel', autoComplete: 'tel' }}
                     />
-                  </div>
-                  <div className="form-group">
-                    <label>Mobile</label>
+                  </FormField>
+                  <FormField label="Mobile">
                     <PhoneInput
                       international
                       defaultCountry={DEFAULT_PHONE_COUNTRY}
@@ -665,60 +669,61 @@ const Shopkeepers = () => {
                       className="phone-input"
                       numberInputProps={{ name: 'mobileNumber', type: 'tel', autoComplete: 'tel' }}
                     />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Email</label>
-                    <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="email@example.com" />
-                  </div>
-                  <div className="form-group">
-                    <label>Website</label>
-                    <input name="website" value={formData.website} onChange={handleChange} placeholder="https://…" />
-                  </div>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Latitude</label>
-                    <input type="number" step="any" name="latitude" value={formData.latitude} onChange={handleChange} placeholder="0" />
-                  </div>
-                  <div className="form-group">
-                    <label>Longitude</label>
-                    <input type="number" step="any" name="longitude" value={formData.longitude} onChange={handleChange} placeholder="0" />
-                  </div>
-                </div>
-                <div className="form-group">
-                  <span className="form-group__legend">Status</span>
-                  <div className="status-radio-row" role="radiogroup" aria-label="Status">
-                    <label className="status-radio">
-                      <input
-                        type="radio"
-                        name="shopkeeper-status"
-                        checked={formData.status === true}
-                        onChange={() => setFormData((prev) => ({ ...prev, status: true }))}
-                      />
-                      <span>Active</span>
-                    </label>
-                    <label className="status-radio">
-                      <input
-                        type="radio"
-                        name="shopkeeper-status"
-                        checked={formData.status === false}
-                        onChange={() => setFormData((prev) => ({ ...prev, status: false }))}
-                      />
-                      <span>Inactive</span>
-                    </label>
-                  </div>
-                </div>
+                  </FormField>
+                </FormRow>
+                <FormRow cols={2}>
+                  <FormInput
+                    label="Email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="email@example.com"
+                  />
+                  <FormInput
+                    label="Website"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleChange}
+                    placeholder="https://…"
+                  />
+                </FormRow>
+                <FormRow cols={3}>
+                  <FormInput
+                    label="Latitude"
+                    name="latitude"
+                    type="number"
+                    step="any"
+                    value={formData.latitude}
+                    onChange={handleChange}
+                    placeholder="0"
+                  />
+                  <FormInput
+                    label="Longitude"
+                    name="longitude"
+                    type="number"
+                    step="any"
+                    value={formData.longitude}
+                    onChange={handleChange}
+                    placeholder="0"
+                  />
+                  <RadioGroup
+                    label="Status"
+                    name="shopkeeper-status"
+                    ariaLabel="Status"
+                    value={formData.status}
+                    options={STATUS_OPTIONS}
+                    onChange={(v) => setFormData((prev) => ({ ...prev, status: v }))}
+                  />
+                </FormRow>
               </div>
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                <Button variant="secondary" onClick={() => setShowForm(false)}>
                   Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? <Loader className="spin" size={18} /> : null}
+                </Button>
+                <Button type="submit" variant="primary" loading={submitting}>
                   Save
-                </button>
+                </Button>
               </div>
             </form>
           </div>

@@ -48,17 +48,21 @@
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 12px;
+}
+
+.form-row--3 {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .shopkeeper-form-modal {
-  max-width: 640px;
-  max-height: 90vh;
+  max-width: 920px;
+  max-height: 92vh;
   overflow-y: auto;
   --PhoneInput-color--focus: var(--primary);
 }
 
-/* react-phone-number-input — match form inputs (border, height ~45px) */
+/* react-phone-number-input — match form inputs (compact) */
 .shopkeeper-form-modal .phone-input.PhoneInput {
   border: 2px solid var(--border);
   border-radius: var(--radius);
@@ -74,9 +78,9 @@
 .shopkeeper-form-modal .phone-input .PhoneInputInput {
   border: none;
   box-shadow: none;
-  padding: 12px 14px;
-  font-size: 0.95rem;
-  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+  min-height: 36px;
 }
 
 .shopkeeper-form-modal .phone-input .PhoneInputInput:focus {
@@ -87,13 +91,7 @@
   margin-right: 4px;
 }
 
-.form-group__legend {
-  font-weight: 500;
-  font-size: 0.9rem;
-  color: var(--text-dark);
-  display: block;
-  margin-bottom: 8px;
-}
+/* .form-group__legend — see shared base in Users.css */
 
 /* Business type custom dropdown */
 .btype-dropdown {
@@ -105,13 +103,13 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0 14px;
-  min-height: 46px;
+  padding: 0 10px;
+  min-height: 36px;
   border: 2px solid var(--border);
   border-radius: var(--radius);
   background: white;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   color: var(--text-dark);
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -234,29 +232,7 @@
   flex-shrink: 0;
 }
 
-/* Status radios */
-.status-radio-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.status-radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text-dark);
-}
-
-.status-radio input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
+/* Status radios — see shared .status-radio-row in Users.css */
 
 /* Stats */
 .shopkeeper-stats {
@@ -567,8 +543,15 @@
   }
 }
 
+@media (max-width: 900px) {
+  .form-row--3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 768px) {
-  .form-row {
+  .form-row,
+  .form-row--3 {
     grid-template-columns: 1fr;
   }
 

@@ -173,13 +173,13 @@
 
 /* Product Modal */
 .product-modal {
-  max-width: 640px;
+  max-width: 920px;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 12px;
 }
 
 .form-row--3 {
@@ -196,17 +196,22 @@
 }
 
 textarea {
-  padding: 12px 14px;
+  padding: 8px 10px;
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  font-size: 0.95rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
   resize: vertical;
   font-family: inherit;
-  transition: border-color 0.2s;
+  background: white;
+  color: var(--text-dark);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 textarea:focus {
+  outline: none;
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.12);
 }
 
 .image-upload {
@@ -214,13 +219,13 @@ textarea:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px;
+  padding: 18px;
   border: 2px dashed var(--border);
   border-radius: var(--radius);
   background: var(--grey-light);
   cursor: pointer;
   transition: all 0.2s;
-  min-height: 120px;
+  min-height: 96px;
 }
 
 .image-upload:hover,

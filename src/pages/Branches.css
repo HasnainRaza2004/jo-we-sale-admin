@@ -153,53 +153,12 @@
   color: #721c24;
 }
 
-/* ─── Branch modal — compact ─── */
+/* Branch modal — inherits shared base from Users.css */
 .branch-modal {
-  max-width: 580px;
+  max-width: 820px;
   --PhoneInput-color--focus: var(--primary);
 }
 
-.branch-modal .modal-header {
-  padding: 14px 20px;
-}
-
-.branch-modal__body {
-  padding: 14px 20px !important;
-  gap: 12px !important;
-}
-
-.branch-modal__body .form-group {
-  gap: 4px;
-}
-
-.branch-modal__body .form-group label,
-.branch-modal__body .form-group__legend {
-  font-size: 0.82rem;
-  margin-bottom: 0;
-}
-
-.branch-modal__body .form-group input,
-.branch-modal__body .form-group select {
-  padding: 8px 10px;
-  font-size: 0.9rem;
-}
-
-.branch-modal .modal-footer {
-  padding: 12px 20px;
-}
-
-/* Two-column rows */
-.branch-modal .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.branch-modal .form-row--3 {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
-/* Phone inputs — compact */
 .branch-modal .phone-input.PhoneInput {
   border: 2px solid var(--border);
   border-radius: var(--radius);
@@ -216,8 +175,8 @@
   border: none;
   box-shadow: none;
   padding: 8px 10px;
-  font-size: 0.9rem;
-  min-height: 34px;
+  font-size: 0.88rem;
+  min-height: 36px;
 }
 
 .branch-modal .phone-input .PhoneInputInput:focus {
@@ -225,39 +184,10 @@
 }
 
 .branch-modal .phone-input .PhoneInputCountry {
-  margin-right: 2px;
+  margin-right: 4px;
 }
 
-/* Status radios */
-.branches-page .form-group__legend {
-  font-weight: 500;
-  font-size: 0.82rem;
-  color: var(--text-dark);
-  display: block;
-}
-
-.branches-page .status-radio-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.branches-page .status-radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--text-dark);
-}
-
-.branches-page .status-radio input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
+/* Status radios — see shared .status-radio-row in Users.css */
 
 /* Error banner */
 .branches-form-error {

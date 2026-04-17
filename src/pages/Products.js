@@ -17,8 +17,19 @@ import {
 import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
 import { PaginationBar } from '../components/PaginationBar';
+import { Button, FormField, FormInput, FormRow, FormSelect, RadioGroup } from '../components/ui';
 import './Users.css';
 import './Products.css';
+
+const STATUS_OPTIONS = [
+  { value: true, label: 'Active' },
+  { value: false, label: 'Inactive' },
+];
+
+const YES_NO_OPTIONS = [
+  { value: 'true', label: 'Yes' },
+  { value: 'false', label: 'No' },
+];
 
 const unwrapList = (data) => {
   if (Array.isArray(data)) return data;
@@ -285,10 +296,9 @@ const Products = () => {
           <p>Manage your product inventory</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="btn btn-primary" onClick={openAdd}>
-            <Plus size={18} />
+          <Button variant="primary" icon={<Plus size={18} />} onClick={openAdd}>
             Add product
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -466,129 +476,163 @@ const Products = () => {
               <div className="modal-body">
                 {submitError && <div className="form-error">{submitError}</div>}
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="product-name">Name *</label>
-                    <input id="product-name" type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Product name" required />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="product-code">Product code</label>
-                    <input id="product-code" type="text" name="productCode" value={formData.productCode} onChange={handleChange} placeholder="e.g. SKU-001" />
-                  </div>
-                </div>
+                <FormRow cols={2}>
+                  <FormInput
+                    label="Name"
+                    id="product-name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Product name"
+                    required
+                  />
+                  <FormInput
+                    label="Product code"
+                    id="product-code"
+                    name="productCode"
+                    value={formData.productCode}
+                    onChange={handleChange}
+                    placeholder="e.g. SKU-001"
+                  />
+                </FormRow>
 
-                <div className="form-row form-row--3">
-                  <div className="form-group">
-                    <label htmlFor="product-price">Price *</label>
-                    <input id="product-price" type="number" step="0.01" min="0" name="price" value={formData.price} onChange={handleChange} placeholder="0.00" required />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="product-cost">Cost</label>
-                    <input id="product-cost" type="number" step="0.01" min="0" name="cost" value={formData.cost} onChange={handleChange} placeholder="0.00" />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="product-stock">Stock</label>
-                    <input id="product-stock" type="number" min="0" name="stock" value={formData.stock} onChange={handleChange} placeholder="0" />
-                  </div>
-                </div>
+                <FormRow cols={3}>
+                  <FormInput
+                    label="Price"
+                    id="product-price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="price"
+                    value={formData.price}
+                    onChange={handleChange}
+                    placeholder="0.00"
+                    required
+                  />
+                  <FormInput
+                    label="Cost"
+                    id="product-cost"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="cost"
+                    value={formData.cost}
+                    onChange={handleChange}
+                    placeholder="0.00"
+                  />
+                  <FormInput
+                    label="Stock"
+                    id="product-stock"
+                    type="number"
+                    min="0"
+                    name="stock"
+                    value={formData.stock}
+                    onChange={handleChange}
+                    placeholder="0"
+                  />
+                </FormRow>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="product-branchId">Branch</label>
-                    <select
-                      id="product-branchId"
-                      name="branchId"
-                      value={formData.branchId === '' || formData.branchId == null ? '' : String(formData.branchId)}
-                      onChange={handleChange}
-                      required
-                      disabled={loading}
-                    >
-                      <option value="">{loading ? 'Loading…' : 'Select branch…'}</option>
-                      {branches
-                        .filter((b) => branchKey(b) > 0)
-                        .map((b) => {
-                          const id = branchKey(b);
-                          const label = (b.branchName || `Branch #${id}`).trim();
-                          return (
-                            <option key={id} value={String(id)}>
-                              {label}
-                            </option>
-                          );
-                        })}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="product-categoryTypeId">Category</label>
-                    <select
-                      id="product-categoryTypeId"
-                      name="categoryTypeId"
-                      value={formData.categoryTypeId === '' || formData.categoryTypeId == null ? '' : String(formData.categoryTypeId)}
-                      onChange={handleChange}
-                      required
-                      disabled={loading}
-                    >
-                      <option value="">{loading ? 'Loading…' : 'Select category…'}</option>
-                      {categories
-                        .filter((c) => Number(c.id) > 0)
-                        .map((c) => {
-                          const id = Number(c.id);
-                          const active = c.isActive !== false && c.isActive !== 'false';
-                          const type = (c.categoryType || `Category #${id}`).trim();
-                          return (
-                            <option key={id} value={String(id)}>
-                              {type}{active ? '' : ' (inactive)'}
-                            </option>
-                          );
-                        })}
-                    </select>
-                  </div>
-                </div>
+                <FormRow cols={2}>
+                  <FormSelect
+                    label="Branch"
+                    id="product-branchId"
+                    name="branchId"
+                    value={formData.branchId === '' || formData.branchId == null ? '' : String(formData.branchId)}
+                    onChange={handleChange}
+                    required
+                    disabled={loading}
+                    placeholder={loading ? 'Loading…' : 'Select branch…'}
+                    options={branches
+                      .filter((b) => branchKey(b) > 0)
+                      .map((b) => {
+                        const id = branchKey(b);
+                        return {
+                          value: String(id),
+                          label: (b.branchName || `Branch #${id}`).trim(),
+                        };
+                      })}
+                  />
+                  <FormSelect
+                    label="Category"
+                    id="product-categoryTypeId"
+                    name="categoryTypeId"
+                    value={formData.categoryTypeId === '' || formData.categoryTypeId == null ? '' : String(formData.categoryTypeId)}
+                    onChange={handleChange}
+                    required
+                    disabled={loading}
+                    placeholder={loading ? 'Loading…' : 'Select category…'}
+                    options={categories
+                      .filter((c) => Number(c.id) > 0)
+                      .map((c) => {
+                        const id = Number(c.id);
+                        const active = c.isActive !== false && c.isActive !== 'false';
+                        const type = (c.categoryType || `Category #${id}`).trim();
+                        return {
+                          value: String(id),
+                          label: `${type}${active ? '' : ' (inactive)'}`,
+                        };
+                      })}
+                  />
+                </FormRow>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="product-discount">Discount</label>
-                    <input id="product-discount" type="number" step="0.01" min="0" name="tdDiscount" value={formData.tdDiscount} onChange={handleChange} placeholder="0" />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="product-status">Status</label>
-                    <select id="product-status" name="status" value={String(formData.status)} onChange={handleSelectChange}>
-                      <option value="true">Active</option>
-                      <option value="false">Inactive</option>
-                    </select>
-                  </div>
-                </div>
+                <FormRow cols={2}>
+                  <FormInput
+                    label="Discount"
+                    id="product-discount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="tdDiscount"
+                    value={formData.tdDiscount}
+                    onChange={handleChange}
+                    placeholder="0"
+                  />
+                  <RadioGroup
+                    label="Status"
+                    name="product-status"
+                    ariaLabel="Product status"
+                    value={formData.status === true || formData.status === 'true'}
+                    options={STATUS_OPTIONS}
+                    onChange={(v) => setFormData((prev) => ({ ...prev, status: v }))}
+                  />
+                </FormRow>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="product-taxApplicable">Tax applicable</label>
-                    <select id="product-taxApplicable" name="taxApplicable" value={String(formData.taxApplicable)} onChange={handleSelectChange}>
-                      <option value="true">Yes</option>
-                      <option value="false">No</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="product-taxPct">Tax percentage</label>
-                    <input
-                      id="product-taxPct"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      name="taxPercentage"
-                      value={formData.taxPercentage}
-                      onChange={handleChange}
-                      placeholder="0"
-                      disabled={!formData.taxApplicable}
-                    />
-                  </div>
-                </div>
+                <FormRow cols={2}>
+                  <FormSelect
+                    label="Tax applicable"
+                    id="product-taxApplicable"
+                    name="taxApplicable"
+                    value={String(formData.taxApplicable)}
+                    onChange={handleSelectChange}
+                    options={YES_NO_OPTIONS}
+                    placeholder={null}
+                  />
+                  <FormInput
+                    label="Tax percentage"
+                    id="product-taxPct"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="taxPercentage"
+                    value={formData.taxPercentage}
+                    onChange={handleChange}
+                    placeholder="0"
+                    disabled={!formData.taxApplicable}
+                  />
+                </FormRow>
 
-                <div className="form-group">
-                  <label htmlFor="product-desc">Description</label>
-                  <textarea id="product-desc" rows={3} name="description" value={formData.description} onChange={handleChange} placeholder="Product description" />
-                </div>
+                <FormField label="Description" htmlFor="product-desc">
+                  <textarea
+                    id="product-desc"
+                    rows={3}
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    placeholder="Product description"
+                  />
+                </FormField>
 
-                <div className="form-group">
-                  <label htmlFor="product-file-input">Product image</label>
+                <FormField label="Product image" htmlFor="product-file-input">
                   <input type="hidden" name="imageFile" />
                   <div
                     className="image-upload"
@@ -616,15 +660,14 @@ const Products = () => {
                     style={{ display: 'none' }}
                     onChange={handleFileChange}
                   />
-                </div>
+                </FormField>
               </div>
 
               <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? <Loader className="spin" size={18} /> : null}
+                <Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button>
+                <Button type="submit" variant="primary" loading={submitting}>
                   {isEditing ? 'Save changes' : 'Add product'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
