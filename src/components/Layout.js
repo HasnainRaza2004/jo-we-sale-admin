@@ -5,6 +5,7 @@ import {
   Users,
   Package,
   ShoppingCart,
+  BarChart3,
   Settings,
   LogOut,
   Store,
@@ -22,6 +23,7 @@ import './Layout.css';
 
 const superAdminNav = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/reports', icon: BarChart3, label: 'Reports' },
   { to: '/products', icon: Package, label: 'Products' },
   { to: '/orders', icon: ShoppingCart, label: 'Orders' },
   { to: '/shops', icon: Store, label: 'Shops' },
@@ -33,9 +35,11 @@ const superAdminNav = [
 
 const shopAdminNav = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/reports', icon: BarChart3, label: 'Reports' },
   { to: '/products', icon: Package, label: 'Products' },
   { to: '/orders', icon: ShoppingCart, label: 'Orders' },
   { to: '/branches', icon: GitBranch, label: 'Branches' },
+  { to: '/customers', icon: Users, label: 'Customers' },
   { to: '/profile', icon: UserCircle, label: 'Profile' },
 ];
 

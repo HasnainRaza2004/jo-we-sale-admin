@@ -38,6 +38,32 @@
   justify-content: center;
 }
 
+.profile-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.profile-card-header .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  color: #0f172a;
+  background: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.profile-card-header .btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
 .profile-details {
   margin: 0;
   display: grid;
@@ -56,4 +82,11 @@
   margin: 0;
   font-size: 1rem;
   color: #0f172a;
+}
+
+@media (max-width: 520px) {
+  .profile-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

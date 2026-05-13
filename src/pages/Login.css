@@ -124,6 +124,11 @@
   font-size: 0.9rem;
 }
 
+.field-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -150,7 +155,8 @@
   pointer-events: none;
 }
 
-.input-wrapper input {
+.input-wrapper input,
+.input-wrapper select {
   width: 100%;
   padding-top: 14px;
   padding-bottom: 14px;
@@ -161,13 +167,23 @@
   font-size: 1rem;
   transition: border-color 0.2s;
   box-sizing: border-box;
+  background: white;
+  color: var(--text-dark);
 }
 
-.input-wrapper input:focus {
+.input-wrapper select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.input-wrapper input:focus,
+.input-wrapper select:focus {
   border-color: var(--primary);
+  outline: none;
 }
 
-.input-wrapper input:disabled {
+.input-wrapper input:disabled,
+.input-wrapper select:disabled {
   background: var(--grey-light);
   cursor: not-allowed;
 }
@@ -201,6 +217,26 @@
   gap: 10px;
   transition: all 0.2s;
   margin-top: 8px;
+}
+
+.login-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+  margin-bottom: -6px;
+}
+
+.forgot-password-link {
+  font-size: 0.88rem;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.forgot-password-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
 }
 
 .login-btn:hover:not(:disabled) {

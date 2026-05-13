@@ -1,11 +1,14 @@
 import React from 'react';
-import { User } from 'lucide-react';
+import { KeyRound, User } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import ChangePasswordModal from '../components/ChangePasswordModal';
+import { Button } from '../components/ui';
 import { panelRoleLabel } from '../utils/roles';
 import './Profile.css';
 
 const Profile = () => {
   const { user } = useAuth();
+  const [showChangePassword, setShowChangePassword] = React.useState(false);
 
   return (
     <div className="profile-page">
@@ -17,8 +20,17 @@ const Profile = () => {
       </div>
 
       <div className="profile-card">
-        <div className="profile-avatar">
-          <User size={32} />
+        <div className="profile-card-header">
+          <div className="profile-avatar">
+            <User size={32} />
+          </div>
+          <Button
+            variant="secondary"
+            icon={<KeyRound size={16} />}
+            onClick={() => setShowChangePassword(true)}
+          >
+            Change password
+          </Button>
         </div>
         <dl className="profile-details">
           <div>
@@ -43,6 +55,14 @@ const Profile = () => {
           )}
         </dl>
       </div>
+
+      <ChangePasswordModal
+        open={showChangePassword}
+        onClose={() => setShowChangePassword(false)}
+        initialUserName={user?.userName || ''}
+        accountLabel="your account"
+        userNameReadOnly
+      />
     </div>
   );
 };

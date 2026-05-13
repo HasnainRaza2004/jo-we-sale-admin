@@ -8,6 +8,7 @@ import {
   Phone,
   Download,
   X,
+  KeyRound,
   UserCheck,
   UserX,
   Loader,
@@ -18,7 +19,11 @@ import './Users.css';
 import apiClient from '../config/api';
 import { DEFAULT_PHONE_COUNTRY, toInternationalE164 } from '../utils/phoneInternational';
 import { API_ENDPOINTS } from '../config/constants';
+import { getCurrentUserId } from '../utils/currentUser';
+import { useAuth } from '../hooks/useAuth';
+import { isShopAdmin } from '../utils/roles';
 import { useToast } from '../components/ToastProvider';
+import ChangePasswordModal from '../components/ChangePasswordModal';
 import { PaginationBar } from '../components/PaginationBar';
 import StarRatingInput from '../components/StarRatingInput';
 import { Button, FormField, FormInput, FormRow, FormSelect, RadioGroup } from '../components/ui';
@@ -39,6 +44,8 @@ const shopkeeperKey = (s) => Number(s.shopkeeperId ?? s.id) || 0;
 const shopDisplayName = (s) => (s.businessName || s.name || 'Unnamed shop').trim() || 'Unnamed shop';
 
 const customerRowId = (c) => Number(c.customerId ?? c.id) || 0;
+const customerUserName = (c) =>
+  c.userName ?? c.username ?? c.customerUserName ?? c.customerCode ?? c.custAccountCode ?? '';
 
 const isActiveCustomer = (c) => c.status !== false && c.status !== 'false';
 
@@ -84,7 +91,6 @@ const rowToForm = (c) => ({
 
 const buildPayloadFromForm = (formData) => ({
   customerId: Number(formData.customerId) || 0,
-  shopkeeperId: Number(formData.shopkeeperId) || 0,
   customerCode: formData.customerCode,
   custName: formData.custName,
   custAccountCode: formData.custAccountCode,
@@ -103,6 +109,7 @@ const buildPayloadFromForm = (formData) => ({
   paymentTermId: Number(formData.paymentTermId) || 0,
   discount:
     formData.discount === '' || formData.discount === '.' ? 0 : Number(formData.discount) || 0,
+  userId: getCurrentUserId(),
 });
 
 const buildPayloadFromRow = (c, overrides = {}) => ({
@@ -111,6 +118,7 @@ const buildPayloadFromRow = (c, overrides = {}) => ({
 });
 
 const Users = () => {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,6 +133,7 @@ const Users = () => {
   const [togglingId, setTogglingId] = useState(null);
   const [shops, setShops] = useState([]);
   const [shopsLoading, setShopsLoading] = useState(true);
+  const [passwordTarget, setPasswordTarget] = useState(null);
   const itemsPerPage = 5;
 
   const fetchShops = useCallback(async () => {
@@ -143,7 +152,12 @@ const Users = () => {
     setLoading(true);
     setListError(null);
     try {
-      const { data } = await apiClient.get(API_ENDPOINTS.GET_CUSTOMERS);
+      const currentUserId = getCurrentUserId();
+      const endpoint =
+        isShopAdmin(user) && currentUserId > 0
+          ? API_ENDPOINTS.GET_CUSTOMERS_BY_USER(currentUserId)
+          : API_ENDPOINTS.GET_CUSTOMERS;
+      const { data } = await apiClient.get(endpoint);
       setCustomers(parseCustomerList(data));
     } catch (e) {
       const msg = e.response?.data?.message || e.message || 'Failed to load customers';
@@ -152,7 +166,7 @@ const Users = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     fetchShops();
@@ -202,6 +216,13 @@ const Users = () => {
     setShowModal(true);
   };
 
+  const openChangePassword = (c) => {
+    setPasswordTarget({
+      userName: customerUserName(c),
+      label: `${displayName(c)} customer`,
+    });
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -215,24 +236,30 @@ const Users = () => {
     setFormData((prev) => ({ ...prev, [name]: value.replace(/\D/g, '') }));
   };
 
+  /** Keeps one decimal point and allows trailing "." while typing (e.g. "12." or "-3."). */
   const handleCoordChange = (e) => {
     const { name, value } = e.target;
-    let raw = value.replace(/[^\d.-]/g, '');
-    const neg = raw.startsWith('-');
-    raw = raw.replace(/-/g, '');
-    const dot = raw.indexOf('.');
-    const body =
-      dot === -1 ? raw : `${raw.slice(0, dot)}${raw.slice(dot + 1).replace(/\./g, '')}`;
-    setFormData((prev) => ({ ...prev, [name]: (neg ? '-' : '') + body }));
+    let s = value.replace(/[^\d.-]/g, '');
+    if (s.startsWith('-')) {
+      s = `-${s.slice(1).replace(/-/g, '')}`;
+    } else {
+      s = s.replace(/-/g, '');
+    }
+    const firstDot = s.indexOf('.');
+    if (firstDot !== -1) {
+      s = `${s.slice(0, firstDot + 1)}${s.slice(firstDot + 1).replace(/\./g, '')}`;
+    }
+    setFormData((prev) => ({ ...prev, [name]: s }));
   };
 
   const handleUnsignedDecimalChange = (e) => {
     const { name, value } = e.target;
-    const cleaned = value.replace(/[^\d.]/g, '');
-    const dot = cleaned.indexOf('.');
-    const next =
-      dot === -1 ? cleaned : `${cleaned.slice(0, dot)}${cleaned.slice(dot + 1).replace(/\./g, '')}`;
-    setFormData((prev) => ({ ...prev, [name]: next }));
+    let s = value.replace(/[^\d.]/g, '');
+    const firstDot = s.indexOf('.');
+    if (firstDot !== -1) {
+      s = `${s.slice(0, firstDot + 1)}${s.slice(firstDot + 1).replace(/\./g, '')}`;
+    }
+    setFormData((prev) => ({ ...prev, [name]: s }));
   };
 
   const handleSubmit = async (e) => {
@@ -425,6 +452,14 @@ const Users = () => {
                           <div className="actions-cell">
                             <button type="button" className="action-btn" title="Edit" onClick={() => openEdit(c)}>
                               <Edit2 size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              className="action-btn"
+                              title="Change password"
+                              onClick={() => openChangePassword(c)}
+                            >
+                              <KeyRound size={16} />
                             </button>
                             <button
                               type="button"
@@ -655,6 +690,14 @@ const Users = () => {
           </div>
         </div>
       )}
+
+      <ChangePasswordModal
+        open={Boolean(passwordTarget)}
+        onClose={() => setPasswordTarget(null)}
+        initialUserName={passwordTarget?.userName || ''}
+        accountLabel={passwordTarget?.label || 'customer account'}
+        oldPasswordRequired={false}
+      />
     </div>
   );
 };

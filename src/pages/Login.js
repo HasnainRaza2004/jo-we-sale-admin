@@ -1,24 +1,93 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Package, Lock, User } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
-import './Login.css';
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Package, Lock, User, Shield, Store } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import apiClient from "../config/api";
+import { API_ENDPOINTS, USER_TYPE_ID } from "../config/constants";
+import "./Login.css";
+
+const parseShopList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.result)) return data.result;
+  return [];
+};
+
+const shopBusinessId = (shop) =>
+  Number(shop.businessId ?? shop.shopkeeperId ?? shop.id) || 0;
+
+const shopLabel = (shop) =>
+  shop.businessName ||
+  shop.name ||
+  shop.shopkeeperName ||
+  shop.owner ||
+  shop.email ||
+  `Shop #${shopBusinessId(shop)}`;
 
 const Login = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [userTypeId, setUserTypeId] = useState(USER_TYPE_ID.SUPER_ADMIN);
+  const [businessId, setBusinessId] = useState("");
+  const [shops, setShops] = useState([]);
+  const [shopsLoading, setShopsLoading] = useState(false);
+  const [shopsError, setShopsError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const isShopkeeperLogin = Number(userTypeId) === USER_TYPE_ID.SHOP_ADMIN;
+
+  useEffect(() => {
+    if (!isShopkeeperLogin) {
+      setBusinessId("");
+      setShopsError("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    const fetchShops = async () => {
+      setShopsLoading(true);
+      setShopsError("");
+      try {
+        const { data } = await apiClient.get(API_ENDPOINTS.SHOPKEEPERS);
+        if (!cancelled) {
+          setShops(parseShopList(data));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setShops([]);
+          setShopsError(
+            err.response?.data?.message ||
+              err.message ||
+              "Failed to load shops.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setShopsLoading(false);
+        }
+      }
+    };
+
+    fetchShops();
+    return () => {
+      cancelled = true;
+    };
+  }, [isShopkeeperLogin]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!username.trim() || !password) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
+      return;
+    }
+
+    if (isShopkeeperLogin && !Number(businessId)) {
+      setError("Please select a shop");
       return;
     }
 
@@ -27,16 +96,23 @@ const Login = () => {
     try {
       const credentials = {
         id: 0,
-        userName: (username || '').trim(),
-        password: password || '',
-        date: new Date().toISOString(),
-        status: true,
+        userName: (username || "").trim(),
+        password: password || "",
+        userTypeId: Number(userTypeId),
+        businessId: isShopkeeperLogin ? Number(businessId) : 0,
+        isActive: true,
+        creationDate: new Date().toISOString(),
+        createdBy: (username || "").trim(),
       };
 
       await login(credentials);
-      navigate('/dashboard');
+      navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Login failed. Please try again.');
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Login failed. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -88,6 +164,52 @@ const Login = () => {
             {error && <div className="error-message">{error}</div>}
 
             <div className="form-group">
+              <label htmlFor="userTypeId">User Type</label>
+              <div className="input-wrapper">
+                <Shield size={18} className="input-icon" />
+                <select
+                  id="userTypeId"
+                  value={userTypeId}
+                  onChange={(e) => setUserTypeId(Number(e.target.value))}
+                  disabled={loading}
+                >
+                  <option value={USER_TYPE_ID.SUPER_ADMIN}>Admin</option>
+                  <option value={USER_TYPE_ID.SHOP_ADMIN}>Shopkeeper</option>
+                </select>
+              </div>
+            </div>
+
+            {isShopkeeperLogin && (
+              <div className="form-group">
+                <label htmlFor="businessId">Shop</label>
+                <div className="input-wrapper">
+                  <Store size={18} className="input-icon" />
+                  <select
+                    id="businessId"
+                    value={businessId}
+                    onChange={(e) => setBusinessId(e.target.value)}
+                    disabled={loading || shopsLoading}
+                  >
+                    <option value="">
+                      {shopsLoading ? "Loading shops..." : "Select your shop"}
+                    </option>
+                    {shops
+                      .filter((shop) => shopBusinessId(shop) > 0)
+                      .map((shop) => {
+                        const id = shopBusinessId(shop);
+                        return (
+                          <option key={id} value={id}>
+                            {shopLabel(shop)}
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
+                {shopsError && <div className="field-error">{shopsError}</div>}
+              </div>
+            )}
+
+            <div className="form-group">
               <label htmlFor="username">Username</label>
               <div className="input-wrapper">
                 <User size={18} className="input-icon" />
@@ -109,7 +231,7 @@ const Login = () => {
                 <Lock size={18} className="input-icon" />
                 <input
                   id="password"
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
@@ -126,6 +248,12 @@ const Login = () => {
               </div>
             </div>
 
+            <div className="login-actions">
+              <Link to="/forgot-password" className="forgot-password-link">
+                Forgot Password?
+              </Link>
+            </div>
+
             <button type="submit" className="login-btn" disabled={loading}>
               {loading ? (
                 <>
@@ -133,13 +261,13 @@ const Login = () => {
                   Signing in...
                 </>
               ) : (
-                'Sign In'
+                "Sign In"
               )}
             </button>
           </form>
 
           <div className="login-footer">
-            <p>Super Admin and Shop Admin accounts only. Unauthorized access is prohibited.</p>
+            <p>Unauthorized access is prohibited.</p>
           </div>
         </div>
       </div>

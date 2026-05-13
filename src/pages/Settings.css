@@ -4,6 +4,38 @@
   gap: 24px;
 }
 
+.settings-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.settings-page .btn-primary {
+  color: white;
+  background: var(--primary);
+}
+
+.settings-page .btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.settings-page .btn-secondary {
+  color: var(--text-dark);
+  background: white;
+  border: 2px solid var(--border);
+}
+
+.settings-page .btn-secondary:hover {
+  background: var(--grey-light);
+  border-color: var(--grey);
+}
+
 .settings-container {
   display: flex;
   gap: 24px;

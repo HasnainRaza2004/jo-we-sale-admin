@@ -4,6 +4,7 @@ import { useAuth } from './hooks/useAuth';
 import { isSuperAdmin } from './utils/roles';
 import Layout from './components/Layout';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
 import Products from './pages/Products';
@@ -13,6 +14,7 @@ import Shopkeepers from './pages/Shopkeepers';
 import Settings from './pages/Settings';
 import Branches from './pages/Branches';
 import Profile from './pages/Profile';
+import Reports from './pages/Reports';
 import './App.css';
 
 const loadingScreen = (
@@ -55,6 +57,7 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route
         path="/"
         element={
@@ -65,6 +68,7 @@ function App() {
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="reports" element={<Reports />} />
         <Route path="products" element={<Products />} />
         <Route path="orders" element={<Orders />} />
         <Route path="branches" element={<Branches />} />
@@ -78,14 +82,7 @@ function App() {
           }
         />
         <Route path="shopkeepers" element={<Navigate to="/shops" replace />} />
-        <Route
-          path="customers"
-          element={
-            <SuperAdminRoute>
-              <Users />
-            </SuperAdminRoute>
-          }
-        />
+        <Route path="customers" element={<Users />} />
         <Route path="users" element={<Navigate to="/customers" replace />} />
         <Route
           path="categories"

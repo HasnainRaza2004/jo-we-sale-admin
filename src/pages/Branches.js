@@ -14,6 +14,7 @@ import PhoneInput, { parsePhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
+import { getShopBranchesListEndpoint } from '../utils/currentUser';
 import { useToast } from '../components/ToastProvider';
 import { PaginationBar } from '../components/PaginationBar';
 import { Button, FormField, FormInput, FormRow, FormSelect, RadioGroup } from '../components/ui';
@@ -110,7 +111,7 @@ const Branches = () => {
     setLoading(true);
     setListError(null);
     try {
-      const { data } = await apiClient.get(API_ENDPOINTS.SHOP_BRANCHES);
+      const { data } = await apiClient.get(getShopBranchesListEndpoint());
       setBranches(unwrapList(data));
     } catch (e) {
       setListError(e.response?.data?.message || e.message || 'Failed to load branches');

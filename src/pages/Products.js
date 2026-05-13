@@ -17,6 +17,7 @@ import {
 import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
 import { PaginationBar } from '../components/PaginationBar';
+import { getShopBranchesListEndpoint } from '../utils/currentUser';
 import { Button, FormField, FormInput, FormRow, FormSelect, RadioGroup } from '../components/ui';
 import './Users.css';
 import './Products.css';
@@ -94,7 +95,7 @@ const Products = () => {
     try {
       const [pRes, bRes, cRes] = await Promise.all([
         apiClient.get(API_ENDPOINTS.GET_PRODUCTS),
-        apiClient.get(API_ENDPOINTS.SHOP_BRANCHES),
+        apiClient.get(getShopBranchesListEndpoint()),
         apiClient.get(API_ENDPOINTS.PRODUCT_CATEGORIES),
       ]);
       setProducts(unwrapList(pRes.data));
@@ -161,6 +162,8 @@ const Products = () => {
       !q ||
       (p.name || '').toLowerCase().includes(q) ||
       (p.productCode || '').toLowerCase().includes(q) ||
+      (p.branchName || '').toLowerCase().includes(q) ||
+      (p.categoryType || '').toLowerCase().includes(q) ||
       branchLabel(bid).toLowerCase().includes(q) ||
       categoryLabel(cid).toLowerCase().includes(q);
     const matchesStatus =
@@ -416,13 +419,13 @@ const Products = () => {
                         <td>
                           <span className="product-meta-cell">
                             <Store size={16} aria-hidden />
-                            {branchLabel(product.branchId)}
+                            {product.branchName || branchLabel(product.branchId)}
                           </span>
                         </td>
                         <td>
                           <span className="product-meta-cell">
                             <FolderTree size={16} aria-hidden />
-                            {categoryLabel(product.categoryTypeId)}
+                            {product.categoryType || categoryLabel(product.categoryTypeId)}
                           </span>
                         </td>
                         <td className="price-cell">{Number(product.price || 0).toFixed(2)}</td>

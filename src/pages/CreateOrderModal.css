@@ -1,0 +1,293 @@
+/* Layout: wider modal so cart + delivery sit comfortably side-by-side on desktop. */
+.create-order-modal {
+  max-width: 980px;
+  width: 100%;
+}
+
+.create-order-modal .modal-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.create-order-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Match `.users-page .form-row` so FormRow renders as a grid inside this modal. */
+.create-order-modal .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.create-order-modal .form-row--3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.create-order-modal .form-row .form-group {
+  margin: 0;
+}
+
+.create-order-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  color: var(--text-light);
+}
+
+.create-order-error {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+  font-size: 0.9rem;
+}
+
+/* Sections (cart, delivery) — visually grouped boxes inside the modal body. */
+.create-order-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-order-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.create-order-section__header h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.create-order-section__hint {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+/* Add-to-cart row: select + button aligned on the same baseline. */
+.create-order-add-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.create-order-add-row .form-group {
+  margin: 0;
+}
+
+.create-order-add-row .btn {
+  white-space: nowrap;
+  align-self: stretch;
+}
+
+/* Cart table */
+.create-order-cart {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.create-order-cart__empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+
+.create-order-cart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.create-order-cart__table th,
+.create-order-cart__table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.create-order-cart__table th {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--grey-light);
+}
+
+.create-order-cart__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.create-order-cart__table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.create-order-cart__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.create-order-cart__name small {
+  color: var(--text-light);
+  font-size: 0.75rem;
+}
+
+.create-order-cart__input {
+  width: 90px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  text-align: right;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.create-order-cart__input--qty {
+  width: 70px;
+}
+
+.create-order-cart__input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.12);
+}
+
+.create-order-cart__total {
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+/* Totals strip */
+.create-order-totals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.create-order-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.create-order-totals span {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-light);
+}
+
+.create-order-totals strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.create-order-totals__grand strong {
+  color: var(--primary);
+  font-size: 1.15rem;
+}
+
+.create-order-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.create-order-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.create-order-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  font-family: inherit;
+  resize: vertical;
+  background: white;
+  color: var(--text-dark);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.create-order-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.12);
+}
+
+.create-order-textarea:disabled {
+  background: var(--grey-light);
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* Local spinner so we don't depend on .users-page rules. */
+.create-order-modal .spin {
+  animation: spin 0.8s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .create-order-modal .form-row,
+  .create-order-modal .form-row--3 {
+    grid-template-columns: 1fr;
+  }
+
+  .create-order-totals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .create-order-add-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .create-order-cart {
+    overflow-x: auto;
+  }
+
+  .create-order-cart__table {
+    min-width: 640px;
+  }
+
+  .create-order-totals {
+    grid-template-columns: 1fr 1fr;
+  }
+}

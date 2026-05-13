@@ -12,6 +12,7 @@ import {
   Phone,
   Loader,
   Star,
+  KeyRound,
   ChevronDown,
   ShoppingBag,
   Truck,
@@ -24,6 +25,7 @@ import 'react-phone-number-input/style.css';
 import apiClient from '../config/api';
 import { API_ENDPOINTS } from '../config/constants';
 import { useToast } from '../components/ToastProvider';
+import ChangePasswordModal from '../components/ChangePasswordModal';
 import { PaginationBar } from '../components/PaginationBar';
 import StarRatingInput from '../components/StarRatingInput';
 import { Button, FormField, FormInput, FormRow, RadioGroup } from '../components/ui';
@@ -50,6 +52,9 @@ const businessTypeLabel = (id) => {
   const row = MOCK_BUSINESS_TYPES.find((t) => t.id === n);
   return row ? row.name : id != null && id !== '' ? String(id) : '—';
 };
+
+const shopkeeperUserName = (s) =>
+  s.userName ?? s.username ?? s.shopkeeperUserName ?? s.shopkeeperName ?? s.email ?? '';
 
 /** Icon + color; matches add-shop business type options (ids 1–5). */
 const businessTypeVisual = (businessTypeId) => {
@@ -192,6 +197,7 @@ const Shopkeepers = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [passwordTarget, setPasswordTarget] = useState(null);
   const itemsPerPage = 5;
 
   const fetchShopkeepers = useCallback(async () => {
@@ -246,6 +252,13 @@ const Shopkeepers = () => {
     setSubmitError(null);
     setFormData(rowToForm(s));
     setShowForm(true);
+  };
+
+  const openChangePassword = (s) => {
+    setPasswordTarget({
+      userName: shopkeeperUserName(s),
+      label: `${s.businessName || s.name || s.shopkeeperName || 'shop'} account`,
+    });
   };
 
   const handleChange = (e) => {
@@ -434,6 +447,14 @@ const Shopkeepers = () => {
                             </button>
                             <button type="button" className="action-btn" title="Edit" onClick={() => openEdit(s)}>
                               <Edit2 size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              className="action-btn"
+                              title="Change password"
+                              onClick={() => openChangePassword(s)}
+                            >
+                              <KeyRound size={16} />
                             </button>
                           </div>
                         </td>
@@ -729,6 +750,14 @@ const Shopkeepers = () => {
           </div>
         </div>
       )}
+
+      <ChangePasswordModal
+        open={Boolean(passwordTarget)}
+        onClose={() => setPasswordTarget(null)}
+        initialUserName={passwordTarget?.userName || ''}
+        accountLabel={passwordTarget?.label || 'shop account'}
+        oldPasswordRequired={false}
+      />
     </div>
   );
 };

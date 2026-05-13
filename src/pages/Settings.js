@@ -2,17 +2,20 @@ import React, { useState } from 'react';
 import {
   Save,
   Globe,
-  Mail,
   Bell,
   Shield,
   CreditCard,
   Palette,
   Upload
 } from 'lucide-react';
+import ChangePasswordModal from '../components/ChangePasswordModal';
+import { useAuth } from '../hooks/useAuth';
 import './Settings.css';
 
 const Settings = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('general');
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const [settings, setSettings] = useState({
     siteName: 'Jo-We-Sale',
     siteDescription: 'Your one-stop marketplace for all products',
@@ -273,7 +276,13 @@ const Settings = () => {
 
                 <div className="form-group">
                   <label>Change Password</label>
-                  <button className="btn btn-secondary">Change Password</button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setShowChangePassword(true)}
+                  >
+                    Change Password
+                  </button>
                 </div>
               </div>
             </div>
@@ -358,6 +367,14 @@ const Settings = () => {
           )}
         </div>
       </div>
+
+      <ChangePasswordModal
+        open={showChangePassword}
+        onClose={() => setShowChangePassword(false)}
+        initialUserName={user?.userName || ''}
+        accountLabel="your account"
+        userNameReadOnly
+      />
     </div>
   );
 };
